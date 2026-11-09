@@ -116,11 +116,14 @@ def main():
     group.add_argument("--summary", choices=("on", "off"))
     group.add_argument("--interactive", action="store_true")
     group.add_argument("--visual", action="store_true")
+    group.add_argument("--install-hook", action="store_true",
+                       help="install the Codex completion notification hook")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("Esta implementação é específica do macOS.")
-    install()
-    if args.summary:
+    if args.install_hook:
+        install()
+    elif args.summary:
         set_summary(args.summary == "on")
     elif args.interactive:
         interactive()

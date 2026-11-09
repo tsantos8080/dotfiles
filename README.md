@@ -24,10 +24,12 @@ extensions and shell activation, and applies it twice to check repeatability.
 
 ### Codex notifications with Pushover (macOS)
 
-On macOS, chezmoi installs a Python notification script and adds Codex CLI's
-native `notify` hook to `~/.codex/config.toml`. Existing settings are preserved
-and backed up; an existing different `notify` hook is left untouched. Restart
-Codex CLI after installation to load the hook.
+The optional Pushover integration is available on macOS, but chezmoi does not
+install or enable Codex completion notifications automatically. To enable the
+hook explicitly, run
+`/usr/bin/python3 ~/.codex/notify-setup.py --install-hook` and restart Codex CLI.
+Existing settings are preserved and backed up; an existing different `notify`
+hook is left untouched.
 
 Notifications are sent only when all online displays are asleep, as reported by
 CoreGraphics. Locking the session alone does not qualify. If the display state
@@ -46,9 +48,9 @@ or exit. Credential fields display no input. No additional Python packages are
 required. The numbered menu remains available with
 `/usr/bin/python3 ~/.codex/notify-setup.py --interactive`.
 
-It starts with excerpts disabled on new machines. The API test asks for explicit
-confirmation because it sends even when the display is on. Token entry is hidden.
-The installer used by chezmoi remains noninteractive.
+The integration starts with excerpts disabled on new machines. The API test asks
+for explicit confirmation because it sends even when the display is on. Token
+entry is hidden. The configurator does not enable the completion hook.
 
 Alternatively, register credentials once per Mac using hidden prompts:
 
@@ -92,9 +94,8 @@ a real native Codex completion after restarting the CLI. See
 [the detailed notification guide](dot_codex/private_notify-README.md) for manual
 display tests, troubleshooting, and removal.
 
-Sources are `dot_codex/private_executable_notify.py`,
-`dot_codex/private_executable_notify-setup.py`, and
-`scripts/run_onchange_after_codex-notify.sh.tmpl`. Local settings, credentials,
+Sources are `dot_codex/private_executable_notify.py` and
+`dot_codex/private_executable_notify-setup.py`. Local settings, credentials,
 backups, and logs are not versioned. These files are applied **only on macOS**.
 Windows 11, Codex in WSL/Ubuntu, and Claude Code on Ubuntu/GNOME still need their
 own implementations and real-system validation. In WSL, display detection must

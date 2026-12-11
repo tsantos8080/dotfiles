@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Kandev
+Comment=Kanban to run coding agents and review their changes
+# mise shim, so the entry keeps working when the version in
+# ~/.config/mise/config.toml changes. Tauri app: no --no-sandbox needed.
+Exec={{ .chezmoi.homeDir }}/.local/share/mise/shims/kandev-desktop %U
+Icon=kandev
+Terminal=false
+Type=Application
+StartupWMClass=kandev-desktop
+Categories=Development;

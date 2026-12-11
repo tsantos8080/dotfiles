@@ -37,6 +37,13 @@ zoxide = "0.10.0"
 # Choose the month's last build: monthly releases are retained for two years,
 # while ordinary daily tags disappear after 14 builds.
 "ubi:BtbN/FFmpeg-Builds" = { version = "autobuild-2026-09-30-13-08", matching = "linux64-gpl-8.1", exe = "ffmpeg" }
+# Emdash: desktop app to run coding agents in parallel. AppImage (needs
+# libfuse2), so no sudo; the .deb would need it.
+"github:generalaction/emdash" = { version = "v1.2.19", asset_pattern = "emdash-x86_64.AppImage", bin = "emdash" }
+# Kandev: kanban to run coding agents with review gates (Jira, worktrees). AppImage.
+"github:kdlbs/kandev" = { version = "v0.107.0", asset_pattern = "kandev-desktop-linux-x64-Kandev_*_amd64.AppImage", bin = "kandev-desktop" }
+# Nimbalyst: agent workspace with visual Mermaid/Excalidraw editors. AppImage.
+"github:nimbalyst/nimbalyst" = { version = "v0.85.2", asset_pattern = "Nimbalyst-Linux.AppImage", bin = "nimbalyst" }
 {{- end }}
 "ubi:agavra/tuicr" = { version = "0.27.0", matching = "musl" }
 "ubi:dlvhdr/gh-dash" = "4.26.2"

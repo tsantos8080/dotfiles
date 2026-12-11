@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Emdash
+Comment=Run coding agents in parallel
+# mise shim, so the entry keeps working when the version in
+# ~/.config/mise/config.toml changes. --no-sandbox comes from the AppImage's own
+# .desktop: the AppImage cannot ship chrome-sandbox setuid root.
+Exec={{ .chezmoi.homeDir }}/.local/share/mise/shims/emdash --no-sandbox %U
+Icon=emdash
+Terminal=false
+Type=Application
+StartupWMClass=Emdash
+Categories=Development;

@@ -1,0 +1,31 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  md-redline (mdr) saves its settings and runtime state (recent files, trusted
+  folders) in this file, so chezmoi only sets the comment templates and keeps
+  everything else. Templates in pt-BR, picked from the review comments I
+  usually make on explorations, tasks and docs.
+*/ -}}
+{{- $settings := dict -}}
+{{- if .chezmoi.stdin | trim -}}
+{{-   $settings = fromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- $templates := list
+      (dict "label" "Concordo" "text" "Concordo, pode manter.")
+      (dict "label" "Reescrever" "text" "Reescreva esta parte para ficar mais clara e específica.")
+      (dict "label" "Mais detalhe" "text" "Detalhe mais este ponto.")
+      (dict "label" "Remover" "text" "Remova isto; não é necessário.")
+      (dict "label" "Falta exemplo" "text" "Dê um exemplo para ilustrar isto.")
+      (dict "label" "Por que assim?" "text" "Por que essa abordagem e não as alternativas? Explique o motivo.")
+      (dict "label" "Fora do escopo" "text" "Isto está fora do escopo. Remova ou mova para outro documento.")
+      (dict "label" "Não entendi" "text" "Não entendi. Explique em uma frase simples, como para alguém que não conhece o sistema, e dê um exemplo.")
+      (dict "label" "Mais curto" "text" "Ficou longo. Deixe só o essencial e destaque o que eu preciso decidir, com a sua recomendação.")
+      (dict "label" "Desenhar" "text" "Está difícil de manter na cabeça. Mostre com diagrama ou tabela em vez de texto.")
+      (dict "label" "Exemplo real" "text" "Dê um exemplo real do sistema, com valores e a conta à mostra, ou com o trecho de código formatado.")
+      (dict "label" "Falta introdução" "text" "Introduza antes: diga o que é, por que aparece aqui e se é desta entrega ou para o futuro.")
+      (dict "label" "Esconder técnico" "text" "Mova o detalhe técnico para um expand ou para o fim, e deixe aqui só o que muda para quem lê.")
+      (dict "label" "Nome e unidade" "text" "Deixe claro o tipo e a unidade: segundos ou minutos? id, slug ou texto?")
+      (dict "label" "Fato ou hipótese?" "text" "Isso foi verificado no código ou nos dados, ou é inferência? Cite a fonte (arquivo:linha, consulta ou link).")
+      (dict "label" "Pôr link" "text" "Transforme em link clicável (PTB, PR ou arquivo no GitHub).")
+-}}
+{{- $settings = setValueAtPath "settings.templates" $templates $settings -}}
+{{ toPrettyJson $settings }}

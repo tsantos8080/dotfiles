@@ -70,6 +70,10 @@ do repositório) têm prioridade quando conflitarem.
 
 - Nunca mostre tokens, senhas ou chaves na resposta, em comandos ou em logs.
   Para conferir se um segredo existe, mostre só o tamanho ou se está presente.
+- Credenciais para testar APIs ficam em `~/.config/secrets/<serviço>-<ambiente>.env`
+  (pasta 700, arquivos 600, fora do chezmoi e do git), com variáveis prefixadas
+  pelo serviço (`VINDI_SANDBOX_*`). Leia esses arquivos só para carregar as
+  variáveis, nunca com `cat` ou Read, e tire os valores de qualquer saída.
 - Comandos com `sudo` precisam da minha senha: me peça para rodar no meu
   terminal em vez de tentar.
 {{- if eq .chezmoi.os "linux" }}

@@ -16,9 +16,9 @@
   (~/.claude/hooks/tmux-status.sh), and
   a desktop notification when Claude waits for you and the terminal is not
   focused (notify.sh). No notification when it finishes: the panel icon covers it.
-  chezmoi owns only its own entries (commands under ~/.claude/hooks/): on
-  each apply they are rebuilt, and entries added by other tools to the same
-  events (e.g. Emdash) are kept after them.
+  chezmoi owns only its own entries (commands under ~/.claude/hooks/ and the
+  rtk hook): on each apply they are rebuilt, and entries added by other tools
+  to the same events (e.g. Emdash) are kept after them.
   Spec: matcher, tmux-status argument, notify.sh argument ("" = none).
 */ -}}
 {{- range $event, $spec := dict
@@ -41,11 +41,15 @@
 {{-   $foreign := list -}}
 {{-   range $current -}}
 {{-     $json := toJson . -}}
-{{-     if not (contains "/.claude/hooks/" $json) -}}
+{{-     if not (or (contains "/.claude/hooks/" $json) (contains "rtk hook claude" $json)) -}}
 {{-       $foreign = append $foreign . -}}
 {{-     end -}}
 {{-   end -}}
 {{-   $owned := list $entry -}}
+{{- /* rtk rewrites Bash commands to their `rtk` form (installed by mise). */ -}}
+{{-   if eq $event "PreToolUse" -}}
+{{-     $owned = append $owned (dict "matcher" "Bash" "hooks" (list (dict "type" "command" "command" "command -v rtk >/dev/null 2>&1 && rtk hook claude || true"))) -}}
+{{-   end -}}
 {{-   $settings = setValueAtPath (printf "hooks.%s" $event) (concat $owned $foreign) $settings -}}
 {{- end -}}
 {{- $token := get . "sonarToken" -}}

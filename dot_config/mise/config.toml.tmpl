@@ -15,6 +15,11 @@ glow = "3.0.0"
 # allow_low_downloads: mise blocks packages with few npm downloads; checked
 # that the package points to github.com/DiffoHQ/diffo.
 "npm:@diffohq/diffo" = { version = "0.40.0", allow_low_downloads = true }
+# Review rendered markdown with inline comment threads; agents read and answer
+# them through its MCP server (`mdr mcp install --claude-code`, user scope).
+# allow_low_downloads: checked that the package points to
+# github.com/dejuknow/md-redline and has no install scripts.
+"npm:md-redline" = { version = "0.16.0", allow_low_downloads = true }
 jq = "1.8.2"
 lazydocker = "0.25.2"
 lazygit = "0.65.1"

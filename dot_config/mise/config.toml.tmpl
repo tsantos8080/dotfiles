@@ -10,6 +10,11 @@ glow = "3.0.0"
 # npm package: the aqua/github registry entry has no prereleases, and --web
 # only ships in 0.26.0-beta.0.
 "npm:hunkdiff" = "0.26.0-beta.0"
+# PR review in the browser where the agent comments on lines and answers in
+# the threads (needs node >= 24 and gh). Telemetry: `diffo telemetry off`.
+# allow_low_downloads: mise blocks packages with few npm downloads; checked
+# that the package points to github.com/DiffoHQ/diffo.
+"npm:@diffohq/diffo" = { version = "0.40.0", allow_low_downloads = true }
 jq = "1.8.2"
 lazydocker = "0.25.2"
 lazygit = "0.65.1"

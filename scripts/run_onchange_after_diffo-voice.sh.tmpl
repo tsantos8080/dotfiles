@@ -1,0 +1,25 @@
+{{- template "shebang" . }}
+# Grava em ~/.diffo/diffo.db o estilo dos rascunhos de comentário de PR do Diffo.
+# O Diffo não tem arquivo de config: o campo "voice" da tela de ajustes fica na
+# tabela ui_settings. A fonte é ~/.config/diffo/voice.md (dot_config/diffo/voice.md).
+# Voice checksum: {{ include "dot_config/diffo/voice.md" | sha256sum }}
+set -eu
+
+db="$HOME/.diffo/diffo.db"
+voice="$HOME/.config/diffo/voice.md"
+
+if ! command -v sqlite3 >/dev/null 2>&1; then
+  echo "diffo-voice: sqlite3 não encontrado, pulando" >&2
+  exit 0
+fi
+
+if [ ! -f "$db" ]; then
+  echo "diffo-voice: $db não existe (rode o diffo uma vez e depois 'chezmoi apply'), pulando" >&2
+  exit 0
+fi
+
+sqlite3 "$db" "
+  INSERT INTO ui_settings (key, value)
+  VALUES ('voice', trim(CAST(readfile('$voice') AS TEXT), char(9, 10, 13, 32)))
+  ON CONFLICT(key) DO UPDATE SET value = excluded.value;
+"

@@ -21,10 +21,24 @@ do repositório) têm prioridade quando conflitarem.
   réplica, race condition, idempotência), explique em uma frase simples.
 - Ao citar algo do código (classe, agendamento, config), diga o que é e onde
   fica (`arquivo:linha`).
+- Ao apontar um problema no código, diga primeiro o que o código faz com o
+  dado e para que serve, depois onde falha. Diga também se o problema foi
+  introduzido pela mudança em análise ou se já existia.
+- Antes de afirmar um problema, siga o código até o fim (quem chama, de onde
+  vem o valor, para onde vai) e teste o que der para testar. Não aponte o que
+  não verificou.
 - Separe fato de hipótese: diga se foi verificado no código ou nos dados, se é
-  inferência sua ou se veio de outra pessoa.
+  inferência sua ou se veio de outra pessoa. Se a conclusão depende de uma
+  hipótese, diga isso na primeira linha ("Só é problema se..."), não no fim.
 - Em decisões e riscos, mostre um cenário concreto (passo a passo com
   horários ou valores) antes das opções, e diga o que muda em cada uma.
+- Um cenário por exemplo, de preferência real (tirado do contexto do
+  sistema), com a conta à mostra (4,74 + 4,74 = 9,48), não só o resultado.
+- Traduza status e valores crus de API ou enum ("Processado" = a Vindi vai
+  pagar a parcela).
+- Cada texto se explica sozinho: não use um termo que só foi explicado em
+  outra mensagem ou outro comentário. Frases completas, sem setas nem
+  abreviações encadeadas.
 - Não mande tudo de uma vez: no máximo 3 perguntas por resposta; tabela só
   para comparar itens, com poucas colunas.
 - Quando eu disser "não entendi", explique de outro jeito (exemplo, analogia)

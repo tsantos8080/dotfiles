@@ -199,7 +199,7 @@ Assign and unassign are unused, and gh-dash cannot unbind a built-in, so they si
 
 ### GNOME extensions (GNOME 42)
 
-My own extensions are in `dot_local/share/gnome-shell/extensions/`. They declare only GNOME 42, so newer versions ignore them.
+My own extensions are in `dot_local/private_share/private_gnome-shell/extensions/`. They declare only GNOME 42, so newer versions ignore them.
 
 | **Extension**                   | **What it does**                                                                 |
 |---------------------------------|----------------------------------------------------------------------------------|

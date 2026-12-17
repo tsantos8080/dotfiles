@@ -11,6 +11,8 @@
 {{- end -}}
 {{- $settings = setValueAtPath "theme" "dark" $settings -}}
 {{- $settings = setValueAtPath "skipDangerousModePermissionPrompt" true $settings -}}
+{{- /* Sessions start in bypassPermissions mode (no permission prompts). */ -}}
+{{- $settings = setValueAtPath "permissions.defaultMode" "bypassPermissions" $settings -}}
 {{- /*
   Session state in the tmux window name, ◌ working and ? waiting for you
   (~/.claude/hooks/tmux-status.sh), and

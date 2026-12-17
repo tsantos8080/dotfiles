@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador: quem entra no prédio</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#22252a;--mut:#5d636c;--line:#d9d6cd;--card:#fff;--ac:#1d5fa8;--ok:#1c7a45;--okb:#e3f3e8;--no:#b23a2e;--nob:#fae7e4;--wa:#8a5a00;--wab:#fbf0d6;--code:#f2f0ea}
+@media(prefers-color-scheme:dark){:root{--bg:#17191c;--fg:#e6e4df;--mut:#a4a9b1;--line:#3a3e45;--card:#1f2226;--ac:#82b6f2;--ok:#7fd3a0;--okb:#1d3527;--no:#f19a8e;--nob:#412421;--wa:#ecc46c;--wab:#3a2f17;--code:#25282d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:1.8rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:0 0 10px}
+p{margin:8px 0}.mut{color:var(--mut);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin:18px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;font-size:.93rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:8px 12px;cursor:pointer;text-align:left}
+button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.5;cursor:default}
+button.main,button.case[aria-pressed=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;list-style:none;margin:12px 0;padding:0}
+.grid li{border:2px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.92rem}
+.grid b{display:block;font-size:1.02rem}.grid small{display:block;font-size:.84rem;margin-top:2px}
+.ok{background:var(--okb);color:var(--ok);border-color:var(--ok)!important}
+.no{background:var(--nob);color:var(--no);border-color:var(--no)!important}
+.wa{background:var(--wab);color:var(--wa);border-color:var(--wa)!important}
+#say{min-height:3em;font-size:1.02rem}
+label{display:block;margin-top:10px;font-size:.93rem}
+#log{padding-left:22px;margin:8px 0;font-size:.92rem}#log li{margin:4px 0}#log:empty::after{content:"Nada ainda.";color:var(--mut);margin-left:-22px}
+code{font:.86em ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<!-- Exemplo fictício. Troque textos, ENGINE, EVENTS_TEXT, CASES, FACTS, RULES e why(). O resto pode ficar. -->
+<h1>Quem consegue entrar?</h1>
+<p>A porta do prédio abre com <strong>crachá</strong> ou <strong>senha</strong>. A dúvida é o que acontece quando a portaria cancela só o crachá.</p>
+
+<section aria-labelledby="h1a">
+<h2 id="h1a">1. Escolha um caso</h2>
+<div class="btns" id="cases"></div>
+<p class="mut" id="story"></p>
+</section>
+
+<section aria-labelledby="h2a">
+<h2 id="h2a">2. A situação agora</h2>
+<ul class="grid" id="facts"></ul>
+<p id="say" aria-live="polite"></p>
+<div class="btns" id="acts"></div>
+<ul class="grid" id="rules"></ul>
+</section>
+
+<section aria-labelledby="h3a">
+<h2 id="h3a">O que aconteceu até aqui</h2>
+<ol id="log"></ol>
+</section>
+
+<section aria-labelledby="h4a">
+<h2 id="h4a">Decisão em aberto</h2>
+<label><input type="checkbox" id="option"> Criar uma senha nova libera quem perdeu o crachá</label>
+<p class="mut">Mude a opção e repita a mesma sequência. A proposta ainda não existe no código.</p>
+</section>
+
+<section aria-labelledby="h5a">
+<h2 id="h5a">O que o simulador simplifica</h2>
+<p class="mut">Há uma pessoa e uma porta, e um evento acontece por vez. No código: diga aqui o arquivo e a classe de cada regra.</p>
+</section>
+</main>
+<script>
+/*ENGINE*/
+// Estado em valores simples. Cada evento recebe o estado e devolve um novo, sem mudar o anterior.
+// alert é o fato (crachá perdido e não renovado). blocked é a marca que só existe na proposta. Não junte os dois.
+const EVENTS = {
+  lost: s => ({...s, badge: false, alert: true, blocked: true}),
+  password: (s, o) => ({...s, password: true, blocked: s.blocked && !o.option}),
+  renew: s => ({...s, badge: true, alert: false, blocked: false}),
+};
+function rules(s) {
+  return {
+    current: s.badge || s.password,
+    proposal: s.badge || (s.password && !s.blocked),
+  };
+}
+/*END ENGINE*/
+const EVENTS_TEXT = {
+  lost: ['Portaria cancela o crachá', 'A pessoa perdeu o crachá e avisou a portaria.'],
+  password: ['Pessoa cria uma senha', 'A senha passa a funcionar na hora.'],
+  renew: ['Portaria entrega um crachá novo', 'A identidade foi conferida na entrega.'],
+};
+const CASES = [
+  ['Tem os dois', {badge: true, password: true, alert: false, blocked: false}, 'Crachá e senha ativos. Comece cancelando o crachá.'],
+  ['Só crachá', {badge: true, password: false, alert: false, blocked: false}, 'Nunca criou senha. Repita os passos do primeiro caso e compare.'],
+  ['Só senha', {badge: false, password: true, alert: false, blocked: false}, 'Nunca teve crachá.'],
+];
+// Título, texto e cor de cada cartão: ok (verde), no (vermelho), wa (amarelo) ou vazio.
+const FACTS = s => [
+  ['Crachá', s.badge ? 'ativo' : 'não tem', s.badge ? 'ok' : 'no'],
+  ['Senha', s.password ? 'ativa' : 'não tem', s.password ? 'ok' : 'no'],
+  ['Aviso de perda', s.alert ? 'crachá ainda não renovado' : 'nenhum', s.alert ? 'wa' : ''],
+];
+const QUESTION = 'Depois disso, com a regra atual, a porta abre?';
+const MAIN = 'current'; // a regra sobre a qual a pessoa dá o palpite
+const YES = 'Abre', NO = 'Não abre';
+const RULES = [['current', 'Regra atual'], ['proposal', 'Com a proposta']];
+const isProblem = s => s.alert; // quando um "sim" é indesejado
+function why(s) {
+  if (s.badge) return 'O crachá está ativo, e isso basta.';
+  if (s.password) return s.alert ? 'O crachá foi cancelado, mas a senha continua valendo, e basta um dos dois.' : 'Não há crachá, mas a senha basta.';
+  return 'Não há crachá nem senha.';
+}
+
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const card = (title, text, cls) => { const li = el('li', '', cls); li.append(el('b', title), el('small', text)); return li; };
+let state, pending, log, message, hits, tries;
+
+function start(i) {
+  state = {...CASES[i][1]}; pending = null; log = []; hits = tries = 0;
+  $('story').textContent = CASES[i][2]; message = 'Escolha o que acontece.';
+  document.querySelectorAll('.case').forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+  draw();
+}
+function choose(key) { pending = key; message = `${EVENTS_TEXT[key].join('. ')} Seu palpite: ${QUESTION}`; draw(); }
+function answer(guess) {
+  state = EVENTS[pending](state, {option: $('option').checked});
+  const r = rules(state); let t = '';
+  if (guess !== null) { tries++; if (guess === r[MAIN]) hits++; t = guess === r[MAIN] ? 'Você acertou. ' : 'Não foi desta vez. '; }
+  t += `${r[MAIN] ? YES : NO}. ${why(state)}`;
+  if (tries) t += ` Palpites certos: ${hits} de ${tries}.`;
+  message = t;
+  log.push(`${EVENTS_TEXT[pending][0]}. ${RULES.map(([k, name]) => `${name}: ${(r[k] ? YES : NO).toLowerCase()}`).join('; ')}.`);
+  pending = null; draw();
+}
+function draw() {
+  const button = (text, fn, cls) => { const b = el('button', text, cls); b.type = 'button'; b.onclick = () => { fn(); $('acts').querySelector('button').focus({preventScroll: true}); }; return b; };
+  $('facts').replaceChildren(...FACTS(state).map(f => card(...f)));
+  $('say').textContent = message;
+  $('acts').replaceChildren(...(pending
+    ? [button(YES, () => answer(true), 'main'), button(NO, () => answer(false), 'main'), button('Pular palpite', () => answer(null))]
+    : Object.keys(EVENTS_TEXT).map(k => button(EVENTS_TEXT[k][0], () => choose(k)))));
+  const r = rules(state);
+  $('rules').replaceChildren(...RULES.map(([k, name]) => {
+    if (pending) return card(name, 'aguardando seu palpite', '');
+    const problem = r[k] && isProblem(state);
+    return card(name, problem ? `${YES}, mas não deveria` : r[k] ? YES : NO, problem ? 'wa' : r[k] ? 'ok' : 'no');
+  }));
+  $('log').replaceChildren(...log.map(t => el('li', t)));
+}
+CASES.forEach(([name], i) => { const b = el('button', name, 'case'); b.type = 'button'; b.onclick = () => start(i); $('cases').append(b); });
+start(0);
+</script>
+</body></html>

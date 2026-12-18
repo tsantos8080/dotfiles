@@ -35,6 +35,13 @@ clique, que já aparece no vídeo. Cada vídeo deve fazer sentido sozinho, entã
 primeira legenda traz o cenário completo. Passe o texto pelo `humanizer` e mostre
 ao usuário antes de gravar.
 
+**Roteiro já aprovado.** Se o roteiro e as legendas vierem de um plano de
+evidências que o usuário já aprovou (por exemplo, o `evidence-plan.json` de uma
+demanda do DevLoop, com o registro de aprovação), use exatamente esse ponto de
+partida, esses passos e essas legendas e não peça nova aprovação. Se precisar
+mudar algum passo ou texto, não grave: pare e peça aprovação da mudança. Sem um
+plano aprovado, combine com o usuário como descrito acima.
+
 ## 2. Preparação
 
 - Crie a pasta de trabalho no scratchpad (`FV_DIR`), fora do repositório.

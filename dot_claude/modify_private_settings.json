@@ -54,6 +54,21 @@
 {{-   end -}}
 {{-   $settings = setValueAtPath (printf "hooks.%s" $event) (concat $owned $foreign) $settings -}}
 {{- end -}}
+{{- /*
+  Approves a short list of read-only Bash commands when a permission prompt
+  would appear (~/.claude/hooks/auto-approve.py). Same ownership rule as above.
+  Has no effect in bypassPermissions mode, which never prompts.
+*/ -}}
+{{- $current := list -}}
+{{- if hasKey $settings "hooks" -}}{{- $current = default (list) (get $settings.hooks "PermissionRequest") -}}{{- end -}}
+{{- $foreign := list -}}
+{{- range $current -}}
+{{-   if not (contains "/.claude/hooks/" (toJson .)) -}}
+{{-     $foreign = append $foreign . -}}
+{{-   end -}}
+{{- end -}}
+{{- $owned := list (dict "matcher" "Bash" "hooks" (list (dict "type" "command" "command" "~/.claude/hooks/auto-approve.py"))) -}}
+{{- $settings = setValueAtPath "hooks.PermissionRequest" (concat $owned $foreign) $settings -}}
 {{- $token := get . "sonarToken" -}}
 {{- if $token -}}
 {{-   $settings = setValueAtPath "env.SONAR_TOKEN" $token $settings -}}

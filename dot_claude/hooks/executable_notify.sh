@@ -2,16 +2,13 @@
 # Claude Code hook: notification when Claude waits for you, but only if the
 # terminal running this session is not the focused window (X11) or the screen
 # is locked. Inside tmux, the terminal is the one with the tmux client.
-# Desktop via notify-send; phone/watch via Pushover's e-mail gateway when
-# PUSHOVER_EMAIL is set (settings.json env, from the chezmoi config).
+# Desktop notification via notify-send.
 # Usage: notify.sh waiting   (hook input JSON on stdin)
 set -uo pipefail
 input=$(cat)
 # CLAUDE_HOOKS_QUIET=1 skips it (e.g. for claude -p in scripts).
 [[ -z ${CLAUDE_HOOKS_QUIET:-} ]] || exit 0
-pushover=
-[[ -n ${PUSHOVER_EMAIL:-} ]] && pushover=1
-[[ -n ${DISPLAY:-} || -n $pushover ]] || exit 0
+[[ -n ${DISPLAY:-} ]] || exit 0
 
 locked=
 gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver \
@@ -55,16 +52,6 @@ case $1 in
     text=$(jq -r '.message // .tool_input.questions[0].question // empty' <<<"$input")
     title="Claude is waiting for you — $where"
     body=$(tail_text <<<"$text")
-    if [[ -n ${DISPLAY:-} ]]; then
-      notify-send -a "Claude Code" -i dialog-question "$title" "$body"
-    fi
-    if [[ -n $pushover ]]; then
-      # Straight to the pomail.net MX, like adp-cli; the subject is the title.
-      subject="=?UTF-8?B?$(printf '%s' "$title" | base64 -w0)?="
-      printf 'From: claude-code@example.com\r\nTo: %s\r\nSubject: %s\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s\r\n' \
-        "$PUSHOVER_EMAIL" "$subject" "${body:-$title}" |
-        curl -sS --max-time 15 smtp://pomail.pushover.net:25 \
-          --mail-from claude-code@example.com --mail-rcpt "$PUSHOVER_EMAIL" --upload-file - >/dev/null
-    fi
+    notify-send -a "Claude Code" -i dialog-question "$title" "$body"
     ;;
 esac

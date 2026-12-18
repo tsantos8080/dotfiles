@@ -77,9 +77,6 @@
 {{- if $token -}}
 {{-   $settings = setValueAtPath "env.SONAR_TOKEN" $token $settings -}}
 {{- end -}}
-{{- /* Pushover e-mail address for notify.sh, also from the local chezmoi config. */ -}}
-{{- $pushover := get . "pushoverEmail" -}}
-{{- if $pushover -}}
-{{-   $settings = setValueAtPath "env.PUSHOVER_EMAIL" $pushover $settings -}}
-{{- end -}}
+{{- /* Pushover notifications were removed; drop the address an older apply set. */ -}}
+{{- $settings = deleteValueAtPath "env.PUSHOVER_EMAIL" $settings -}}
 {{ toPrettyJson $settings }}

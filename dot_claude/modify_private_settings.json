@@ -11,8 +11,12 @@
 {{- end -}}
 {{- $settings = setValueAtPath "theme" "dark" $settings -}}
 {{- $settings = setValueAtPath "skipDangerousModePermissionPrompt" true $settings -}}
-{{- /* Sessions start in bypassPermissions mode (no permission prompts). */ -}}
-{{- $settings = setValueAtPath "permissions.defaultMode" "bypassPermissions" $settings -}}
+{{- /*
+  Sessions start in the default permission mode, so permission prompts (and
+  the PermissionRequest hook below) happen. The key is removed rather than
+  left alone because an older apply set it to bypassPermissions.
+*/ -}}
+{{- $settings = deleteValueAtPath "permissions.defaultMode" $settings -}}
 {{- /*
   Session state in the tmux window name, ◌ working and ? waiting for you
   (~/.claude/hooks/tmux-status.sh), and

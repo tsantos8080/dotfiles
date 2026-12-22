@@ -1,5 +1,41 @@
 README.md
 
+{{ if eq .chezmoi.os "windows" }}
+
+# Linux / macOS only
+Library/
+scripts/linux/
+scripts/*.sh
+scripts/*.py
+.bash_aliases
+.zshrc
+.tmux.conf
+.gitconfig
+.md-redline.json
+.themes/
+.local/
+.config/
+.claude/
+# Symlink requires admin/Developer Mode on Windows; synced via scripts/windows/
+.codex/AGENTS.md
+
+{{ end }}
+
+{{ if ne .chezmoi.os "windows" }}
+scripts/windows/
+{{ end }}
+
+{{ if not .isWork }}
+
+# Work-only configs and skills
+.claude/
+.agents/skills/portugues-tecnico-controlado/
+.agents/skills/start-task/
+.claude/skills/portugues-tecnico-controlado
+.claude/skills/start-task
+
+{{ end }}
+
 {{ if eq .chezmoi.os "linux" }}
 
 # Mac only

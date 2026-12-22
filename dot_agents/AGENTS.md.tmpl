@@ -8,7 +8,7 @@ do repositório) têm prioridade quando conflitarem.
 - Responda em português do Brasil. Código, nomes, mensagens de commit do
   repositório e documentação seguem o idioma que o projeto já usa.
 - Seja direto. Quando algo der errado ou eu tiver errado, diga claramente.
-- Texto que vai para outras pessoas (documentação, Jira, Confluence, descrição
+- Texto que vai para outras pessoas (documentação{{ if .isWork }}, Jira, Confluence{{ end }}, descrição
   de PR, Logseq) passa pela skill `humanizer` antes de você me mostrar. Diga
   que passou.
 
@@ -34,8 +34,10 @@ do repositório) têm prioridade quando conflitarem.
   horários ou valores) antes das opções, e diga o que muda em cada uma.
 - Um cenário por exemplo, de preferência real (tirado do contexto do
   sistema), com a conta à mostra (4,74 + 4,74 = 9,48), não só o resultado.
+{{- if .isWork }}
 - Traduza status e valores crus de API ou enum ("Processado" = a Vindi vai
   pagar a parcela).
+{{- end }}
 - Cada texto se explica sozinho: não use um termo que só foi explicado em
   outra mensagem ou outro comentário. Frases completas, sem setas nem
   abreviações encadeadas.
@@ -44,15 +46,17 @@ do repositório) têm prioridade quando conflitarem.
 - Quando eu disser "não entendi", explique de outro jeito (exemplo, analogia)
   em vez de repetir a mesma explicação mais longa.
 - Explique sempre, mesmo quando parecer básico:
-  - banco de dados: primary × réplica, conexões de leitura e escrita (no
-    Melhor Envio, `cluster` e `mysql` no Laravel), atraso de replicação,
+  - banco de dados: primary × réplica, conexões de leitura e escrita{{ if .isWork }} (no
+    Melhor Envio, `cluster` e `mysql` no Laravel){{ end }}, atraso de replicação,
     transações;
-  - filas: SQS, reentrega de mensagens, jobs únicos (`ShouldBeUnique`),
+  - filas: SQS, reentrega de mensagens,{{ if .isWork }} jobs únicos (`ShouldBeUnique`),{{ end }}
     workers;
   - concorrência: race condition, execução duplicada, idempotência;
+{{- if .isWork }}
   - no Melhor Envio, o domínio financeiro: a diferença entre payment
     (pagamento no gateway) e transaction (lançamento na carteira) e como os
     status de um e de outro se relacionam.
+{{- end }}
 
 ## Código
 
@@ -87,10 +91,12 @@ releia.
 
 - Nunca mostre tokens, senhas ou chaves na resposta, em comandos ou em logs.
   Para conferir se um segredo existe, mostre só o tamanho ou se está presente.
+{{- if .isWork }}
 - Credenciais para testar APIs ficam em `~/.config/secrets/<serviço>-<ambiente>.env`
   (pasta 700, arquivos 600, fora do chezmoi e do git), com variáveis prefixadas
   pelo serviço (`VINDI_SANDBOX_*`). Leia esses arquivos só para carregar as
   variáveis, nunca com `cat` ou Read, e tire os valores de qualquer saída.
+{{- end }}
 - Comandos com `sudo` precisam da minha senha: me peça para rodar no meu
   terminal em vez de tentar.
 {{- if eq .chezmoi.os "linux" }}
@@ -101,15 +107,24 @@ releia.
 
 ## Ambiente
 
+{{- if eq .chezmoi.os "windows" }}
+- Meus dotfiles são gerenciados pelo chezmoi em `~/Coding/dotfiles`.
+  Para mudar um arquivo do home que o chezmoi gerencia, edite a fonte lá e
+  rode `chezmoi apply`; editar o arquivo do home direto é sobrescrito.
+  `chezmoi managed` lista o que é gerenciado.
+{{- else }}
 - Meus dotfiles são gerenciados pelo chezmoi em `~/.local/share/chezmoi`.
   Para mudar um arquivo do home que o chezmoi gerencia, edite a fonte lá e
   rode `chezmoi apply`; editar o arquivo do home direto é sobrescrito.
   `chezmoi managed` lista o que é gerenciado.
+{{- end }}
+{{- if ne .chezmoi.os "windows" }}
 - Ferramentas de linha de comando vêm do mise (`~/.config/mise/config.toml`).
   Prefira instalar por lá a usar apt/brew.
+{{- end }}
 - Skills pessoais ficam em `~/.agents/skills` (fonte:
-  `dot_agents/skills/` no chezmoi) e chegam ao Claude Code por links em
-  `~/.claude/skills`.
+  `dot_agents/skills/` no chezmoi){{ if .isWork }} e chegam ao Claude Code por links em
+  `~/.claude/skills`{{ end }}.
 - Minhas notas ficam no Logseq em `{{ get . "logseqDir" | default "~/Documents/Notes" }}`.
 
 ## Antes de dizer que terminou

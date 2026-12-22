@@ -1,0 +1,37 @@
+# Sync ~/.agents (AGENTS.md and skills) to Codex and AGY (~/.gemini/config) on Windows
+$ErrorActionPreference = "Stop"
+
+$homeDir = {{ .chezmoi.homeDir | quote }}
+$agentsDir = Join-Path $homeDir ".agents"
+$agentsMd = Join-Path $agentsDir "AGENTS.md"
+$agentsSkills = Join-Path $agentsDir "skills"
+
+$codexDir = Join-Path $homeDir ".codex"
+$geminiConfigDir = Join-Path $homeDir ".gemini\config"
+$geminiSkillsDir = Join-Path $geminiConfigDir "skills"
+
+if (Test-Path $agentsMd) {
+    if (Test-Path $codexDir) {
+        Copy-Item -Path $agentsMd -Destination (Join-Path $codexDir "AGENTS.md") -Force
+    }
+    New-Item -ItemType Directory -Path $geminiConfigDir -Force | Out-Null
+    Copy-Item -Path $agentsMd -Destination (Join-Path $geminiConfigDir "AGENTS.md") -Force
+}
+
+if (Test-Path $agentsSkills) {
+    New-Item -ItemType Directory -Path $geminiSkillsDir -Force | Out-Null
+    Get-ChildItem -Path $agentsSkills -Directory | ForEach-Object {
+        $targetSkill = $_.FullName
+        $linkPath = Join-Path $geminiSkillsDir $_.Name
+        if (-not (Test-Path $linkPath)) {
+            New-Item -ItemType Junction -Path $linkPath -Target $targetSkill | Out-Null
+        }
+    }
+}
+
+{{- if not .isWork }}
+$ptcPath = Join-Path $geminiSkillsDir "portugues-tecnico-controlado"
+if (Test-Path $ptcPath) {
+    Remove-Item -Path $ptcPath -Recurse -Force
+}
+{{- end }}

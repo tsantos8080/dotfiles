@@ -1,5 +1,7 @@
+{{- $isWork := promptBoolOnce . "isWork" "Máquina de trabalho?" false -}}
 {{- $logseqDir := promptStringOnce . "logseqDir" "Diretório do grafo do Logseq" "~/Documents/Notes" -}}
 {{- $sonarToken := promptStringOnce . "sonarToken" "SONAR_TOKEN (Enter para pular)" "" -}}
 [data]
+    isWork = {{ $isWork }}
     logseqDir = {{ $logseqDir | quote }}
     sonarToken = {{ $sonarToken | quote }}

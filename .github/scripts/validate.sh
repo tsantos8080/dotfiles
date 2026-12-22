@@ -29,6 +29,7 @@ fail() {
 
 echo "== Rendering source for $(uname -s)"
 cz init \
+	--promptBool 'Máquina de trabalho?=true' \
 	--promptString 'Diretório do grafo do Logseq=~/Documents/Notes' \
 	--promptString 'SONAR_TOKEN (Enter para pular)=' > /dev/null
 cz apply --exclude scripts --force

@@ -1,7 +1,7 @@
 """Linha de comando do review.
 
-  review                 tela inicial: abas configuráveis ([[sections]] no config.toml) e revisões locais
-  review 12329           abre direto um PR do repositório da pasta atual (ou URL); analisa se preciso
+  review                 tela única: PRs (abas do config.toml), arquivos, achados, diff e detalhe
+  review 12329           a mesma tela, com o PR escolhido (da pasta atual ou URL); analisa se preciso
   review --requested     abre na aba com flag = "requested" (padrão: Para mim ou time)
   review --mine          aba com flag = "mine" (padrão: Meus PRs abertos)
   review --history       aba com flag = "history" (padrão: Meus mergeados)
@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-import time
 from pathlib import Path
 
 import review_github as github
@@ -37,6 +36,11 @@ def open_pr(ref: str, mode: str, new: bool) -> Path:
     if not store_has_briefing(run):
         worker.spawn(run)
     return run
+
+
+def store_meta(run: Path) -> dict:
+    import review_store as store
+    return store.meta(run)
 
 
 def store_has_briefing(run: Path) -> bool:
@@ -66,22 +70,20 @@ def main() -> None:
         print("cancelando" if run and worker.cancel(run) else "nada em andamento")
         return
 
-    from review.home import Home
-    from review.ui import open_run
+    from review import panes
+    from review.home import Item
 
     config = load()
     mode = "quick" if args.quick else "deep" if args.deep else "learn" if args.learn else "padrão"
+    flag = "requested" if args.requested else "mine" if args.mine else "history" if args.history else ""
+    pinned, focus = None, panes.PRS
     if args.pr:
         try:
-            open_run(open_pr(args.pr, mode, args.new))
+            run = open_pr(args.pr, mode, args.new)
         except github.GitHubError as error:
             sys.exit(f"review: GitHub: {error}")
-    flag = "requested" if args.requested else "mine" if args.mine else "history" if args.history else ""
-    home = Home(config, flag)
-    while True:
-        chosen = home.run()
-        if chosen is None:
-            return
-        open_run(chosen)
-        home.reload()
-        time.sleep(0.05)
+        info = store_meta(run)
+        pinned = Item(info["owner"], info["repo"], int(info["number"]), info.get("title", ""), info.get("url", ""),
+                      info.get("author", ""), bool(info.get("draft")))
+        focus = panes.FINDINGS  # sem achados, a tela troca para Arquivos
+    panes.run(config, flag, pinned, focus)

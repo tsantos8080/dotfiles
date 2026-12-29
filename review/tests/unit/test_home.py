@@ -1,4 +1,4 @@
-"""Abas da tela inicial: config, cache por aba, busca sob demanda e estado local em qualquer aba."""
+"""Lista de PRs do painel 1: config, cache por aba, busca sob demanda e estado local em qualquer aba."""
 import tempfile
 import time
 import unittest
@@ -50,7 +50,7 @@ class Base(unittest.TestCase):
         self.search = mock.patch.object(home, "search", fake_search)
         self.search.start()
         self.addCleanup(self.search.stop)
-        return home.Home(Config(sections=(A, B), section_cache_minutes=minutes), flag)
+        return home.PrList(Config(sections=(A, B), section_cache_minutes=minutes), flag)
 
 
 class HomeTest(Base):
@@ -81,7 +81,7 @@ class HomeTest(Base):
     def test_cache_survives_restart(self):
         self.make()
         self.calls.clear()
-        screen = home.Home(Config(sections=(A, B)), "")
+        screen = home.PrList(Config(sections=(A, B)), "")
         self.assertEqual([], self.calls)
         self.assertEqual([1, 2], [i.number for i in screen.items])
 
@@ -111,6 +111,27 @@ class HomeTest(Base):
             self.assertEqual([9], [i.number for i in screen.items])
 
 
+    def test_cursor_follows_pr_when_list_changes(self):
+        prs = self.make()
+        prs.move(1)
+        self.assertEqual(2, prs.current().number)
+        prs.cache[A.query] = result(9, 1, 2)
+        prs.reload()
+        self.assertEqual(2, prs.current().number)
+
+    def test_pinned_pr_is_listed_even_outside_the_tab(self):
+        prs = self.make()
+        prs.pinned = home.Item("o", "z", 5, "fixado", "u")
+        prs.select("o/z#5")
+        self.assertEqual([5, 1, 2], [i.number for i in prs.items])
+        self.assertEqual(5, prs.current().number)
+
+    def test_clip_cuts_at_word_with_ellipsis(self):
+        self.assertEqual("curto", home.clip("curto", 10))
+        self.assertEqual("paridade da…", home.clip("paridade da listagem", 13))
+        self.assertLessEqual(len(home.clip("x" * 200, 50)), 50)
+
+
 class ConfigTest(unittest.TestCase):
     def test_local_file_overrides_main(self):
         folder = Path(tempfile.mkdtemp())
@@ -137,67 +158,3 @@ class ConfigTest(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
-
-class DrawTest(Base):
-    """Desenho da lista e do rodapé em 100 colunas."""
-
-    def screen(self, rows=29, columns=100):
-        screen = self.make()
-        screen.rows = lambda: rows
-        screen.columns = lambda: columns
-        return screen
-
-    @staticmethod
-    def lines(fragments):
-        return "".join(text for style, text in fragments).split("\n")
-
-    def test_clip_cuts_at_word_with_ellipsis(self):
-        self.assertEqual("curto", home.clip("curto", 10))
-        self.assertEqual("paridade da…", home.clip("paridade da listagem", 13))
-        self.assertLessEqual(len(home.clip("x" * 200, 50)), 50)
-
-    def test_only_whole_items_and_cursor_stays_visible(self):
-        screen = self.screen(rows=12)  # 12 - 3 - 2 = 7 linhas: a do topo e 3 PRs de 2 linhas
-        screen.items = [home.Item("o", "a", n, f"pr {n}", "u") for n in range(1, 11)]
-        self.assertEqual(3, screen.capacity())
-        lines = self.lines(screen.body())
-        self.assertEqual(7, len([line for line in lines if line]) + 1)
-        screen.cursor = 9
-        lines = self.lines(screen.body())
-        self.assertIn("#10 pr 10", lines[-3])
-        self.assertIn("#8 pr 8", lines[1])
-
-    def test_not_analyzed_shows_no_status_and_draft_tag(self):
-        screen = self.screen()
-        screen.items = [home.Item("o", "a", 1, "pr", "u", author="x", draft=True)]
-        line = self.lines(screen.body())[2]
-        self.assertEqual("   a · x [rascunho]", line)
-        self.assertNotIn("Não analisado", line)
-
-    def test_cancel_shortcut_only_when_running_and_footer_fits(self):
-        screen = self.screen(columns=100)
-        screen.items = [home.Item("o", "a", 1, "pr", "u")]
-        keys = [k for k, _ in screen.shortcuts()]
-        self.assertNotIn("x", keys)
-        self.assertIn("q", keys)
-        screen.items[0].status = runs.RunStatus(runs.ANALYZING)
-        shortcuts = screen.shortcuts()
-        self.assertIn("x", [k for k, _ in shortcuts])
-        self.assertLessEqual(len(self.lines(screen.footer())[1]), 99)
-        narrow = self.screen(columns=70)
-        narrow.items = [home.Item("o", "a", 1, "pr", "u", status=runs.RunStatus(runs.ANALYZING))]
-        footer = self.lines(narrow.footer())[1]
-        self.assertLessEqual(len(footer), 69)
-        self.assertIn("q sair", footer)
-
-    def test_status_line_counts(self):
-        screen = self.screen()
-        self.assertIn("2 PRs · atualizada agora", self.lines(screen.footer())[0])
-        screen.cache[A.query]["total"] = 461
-        self.assertIn("2 de 461 PRs", self.lines(screen.footer())[0])
-
-    def test_tabs_short_names_and_presence(self):
-        screen = self.screen()
-        bar = "".join(text for _, text in screen.tabs())
-        self.assertIn("1 A ●", bar)
-        self.assertNotIn("(", bar)

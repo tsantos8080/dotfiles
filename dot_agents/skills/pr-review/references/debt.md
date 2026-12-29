@@ -41,9 +41,8 @@ ação entre chamadas e o tempo menor de espera do esc.
 
 ## Quando pagar
 
-Quando o `/task-quiz` estiver commitado e sem mudanças por uma semana, e o
-`/pr-review` tiver substituído o `/review-pr-github`. Os testes das duas
-skills protegem a extração.
+Quando o `/task-quiz` estiver commitado e sem mudanças por uma semana. Os
+testes das duas skills protegem a extração.
 
 ## Hashes da versão copiada
 

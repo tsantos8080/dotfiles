@@ -31,12 +31,10 @@ scripts/windows/
 # Work-only configs and skills
 .claude/
 .agents/skills/portugues-tecnico-controlado/
-.agents/skills/start-task/
 .agents/skills/task-overview/
 .agents/skills/task-quiz/
 .agents/skills/work-overview/
 .claude/skills/portugues-tecnico-controlado
-.claude/skills/start-task
 .claude/skills/task-overview
 .claude/skills/task-quiz
 .claude/skills/work-overview

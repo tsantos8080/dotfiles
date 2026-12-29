@@ -1,9 +1,7 @@
 # Guia do review
 
 O que procurar, como montar cada achado, como redigir o comentário, como usar
-as perspectivas e o que o usuário precisa decidir. As lentes de investigação
-vêm do `/review-pr-github`, que esta skill vai substituir depois da validação
-de paridade.
+as perspectivas e o que o usuário precisa decidir.
 
 Fundamentação: Google Engineering Practices (o review existe para a saúde do
 código ao longo do tempo; aprove quando o PR melhora o código, mesmo sem ser
@@ -55,7 +53,7 @@ esconde por padrão.
 - Procure o que o projeto já tem (middleware, helper, trava) antes de apontar
   falta.
 - Teste o que der sem alterar nada: `php -r` para conta, `git show` para a
-  linha exata, tinker pelo stdin do container (como no `/review-pr-diffo`).
+  linha exata, tinker pelo stdin do container.
 - Severidade e confiança são eixos separados: um problema grave com pouca
   evidência é `severity: "high"`, `confidence: "low"`, e o comentário vira
   pergunta.
@@ -68,8 +66,8 @@ Despache três subagentes numa mensagem só, sem o contexto desta conversa, para
 não herdarem a descrição do autor como verdade: A (regra de negócio contra a
 tarefa), B (bugs que a regra provoca: tabela estado × ação, ordem, repetição,
 fronteiras) e C (programação defensiva). Os prompts e o formato de retorno são
-os da seção 2 de `~/.agents/skills/review-pr-github/SKILL.md`. Depois, um
-verificador (seção 3 de lá) confere cada achado no código e junta duplicados.
+os da seção 1 de `references/reviewers.md`. Depois, um
+verificador (seção 2 de lá) confere cada achado no código e junta duplicados.
 Você ainda verifica os bloqueantes antes de mandar ao painel.
 
 No padrão, investigue você mesmo e despache só o verificador se houver achado

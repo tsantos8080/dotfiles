@@ -82,7 +82,7 @@ Codex, `$work-overview` e `$task-overview`.
   convencional e grava o arquivo para `! cat`. O `task-overview` segue o mesmo modelo com o próprio script
   (`task-overview/scripts/render-task.py`), sem código compartilhado.
 - **Só de trabalho.** Ficam no bloco de máquinas de trabalho do
-  `.chezmoiignore`, como `start-task`.
+  `.chezmoiignore`, como `task-quiz`.
 
 ## Limitações conhecidas
 

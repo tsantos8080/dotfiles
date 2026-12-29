@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Code review interativo de um PR do GitHub - recupera o contexto (PR, Jira, código, testes, checks, reviews anteriores), mostra um briefing, investiga por risco e apresenta cada achado num popup do tmux, onde o usuário aceita, descarta, edita, refina com IA, conversa livremente, pede perspectivas de engenharia, aprende, cria os próprios comentários e, só ao digitar "enviar", publica como review pendente (ou Comment, Approve, Request changes). Fora do tmux, no próprio chat. Aceita número ou URL do PR, ou nada (PR da branch atual), e os modos --quick, --deep e --learn. Use quando o usuário chamar /pr-review ou pedir "revisa o PR 4821 comigo", "review interativo do PR". Para o próprio PR antes de pedir revisão, use review-pr; no Diffo, review-pr-diffo.
+description: Code review interativo de um PR do GitHub - recupera o contexto (PR, Jira, código, testes, checks, reviews anteriores), mostra um briefing, investiga por risco e apresenta cada achado num popup do tmux, onde o usuário aceita, descarta, edita, refina com IA, conversa livremente, pede perspectivas de engenharia, aprende, cria os próprios comentários e, só ao digitar "enviar", publica como review pendente (ou Comment, Approve, Request changes). Fora do tmux, no próprio chat. Aceita número ou URL do PR, ou nada (PR da branch atual), e os modos --quick, --deep e --learn. Use quando o usuário chamar /pr-review ou pedir "revisa o PR 4821 comigo", "review interativo do PR".
 argument-hint: "<pr-number | pr-url> [--quick | --deep | --learn]"
 ---
 
@@ -66,7 +66,7 @@ Em paralelo, numa mensagem:
 - comentários de review já feitos: `gh api repos/<repo>/pulls/<n>/comments --paginate`;
 - tarefa do Jira (chave no título, branch ou descrição) e os comentários dela,
   pelo MCP do Atlassian; documentação ligada (Confluence, `docs/` do repo);
-- `CLAUDE.md` / `AGENTS.md` do repositório e `~/.agents/skills/review-pr/checklist.md`;
+- `CLAUDE.md` / `AGENTS.md` do repositório e `references/checklist.md`;
 - se `/task-overview` ou `/work-overview` já rodou nesta conversa, use o que
   trouxe. Regras de fonte: `~/.agents/skills/work-overview/references/sources.md`.
 

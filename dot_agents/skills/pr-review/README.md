@@ -3,12 +3,7 @@
 Code review interativo de um PR do GitHub. A IA recupera o contexto, investiga
 por risco e redige; você entende, questiona, aprende, decide e publica.
 
-| Skill | Para quê |
-|---|---|
-| `/pr-review` | Revisar o PR de alguém, com conversa e decisão achado por achado |
-| `/review-pr` | Revisar o próprio PR antes de pedir revisão ao time |
-| `/review-pr-diffo` | Revisar no Diffo, com conversa no navegador |
-| `/review-pr-github` | Review automático direto para a review pendente (será substituído pelo `/pr-review` depois da validação de paridade) |
+Serve para revisar o PR de alguém, com conversa e decisão achado por achado.
 
 ## Uso
 

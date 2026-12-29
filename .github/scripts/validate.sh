@@ -36,6 +36,8 @@ cz apply --exclude scripts --force
 
 echo "== Validating skills"
 "${PYTHON:-python3}" "$SRC/.github/scripts/validate_skills.py" "$DEST" || failures=$((failures + 1))
+"${PYTHON:-python3}" "$SRC/.github/scripts/test_work_context.py" 2>&1 | tail -n 1 \
+	| grep -qx OK && echo "ok   work-context.py tests" || fail "work-context.py tests failed"
 
 echo "== Validating rendered JSON"
 "${PYTHON:-python3}" -m json.tool "$DEST/.claude/settings.json" > /dev/null \

@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["rich"]
+# ///
+"""Renderiza o relatório do /work-overview no terminal.
+
+Lê o JSON montado pela skill, imprime o relatório e grava a mesma saída em
+--out, para o usuário ver com `! cat <arquivo>`. Usa o Rich quando está
+instalado (cores e painéis); sem ele, cai num texto simples com a mesma ordem.
+
+Uso:
+  uv run -q --script render-overview.py dados.json --out relatorio.ansi
+  python3 render-overview.py dados.json --out relatorio.txt   # sem Rich
+
+Formato do JSON (campos opcionais entre colchetes):
+  {
+    "date": "ter 29/12",
+    ["period": "Desde seg 28/12"],
+    ["kpis": [{"n": 3, "label": "em andamento", "tone": "progress", ["keep": true]}]],
+    "top": {"key": "PTB-7114", ["title": "..."], "action": "...", "why": "...",
+            "command": "/task-overview PTB-7114"},
+    ["actions": [{"key": "PTB-7027", "action": "...", ["why": "..."]}]],
+    ["attention": [{"key": "Bugsnag", "msg": "...", ["kind": "security" | "ops"]}]],
+    ["waiting": [{"key": "ADR", "msg": "..."}]],
+    ["footer": ["..."]],
+    ["links": {"PTB-7114": "https://...", "#12329": "https://..."}]
+  }
+
+Links (OSC 8): `links` liga um texto exato a uma URL. Todo trecho igual a uma
+chave de `links` vira link, inclusive o `key` dos itens; o texto mostrado não
+muda. Um item pode ter "url" próprio, que vale só para o seu `key` (use quando
+dois itens têm o mesmo `key` com destinos diferentes). Terminais sem suporte
+ignoram o link e mostram só o texto; o texto simples não tem links. Links
+aparecem sublinhados.
+
+Alertas: "kind": "security" (vazamento de dado, credencial, acesso indevido)
+sai em vermelho com ◆ e vem primeiro; "ops" (o padrão: job travado, dado
+inconsistente) sai em laranja com ●.
+
+Tons dos indicadores: progress, ready, review, blocked, done, news.
+Indicador com n = 0 some, a não ser que tenha "keep": true.
+"""
+
+import argparse
+import io
+import json
+import os
+import re
+import sys
+import textwrap
+
+TONES = {
+    "progress": "#5fafff",  # em andamento
+    "ready": "#5fd7d7",  # pronta para merge ou deploy
+    "review": "#d7afff",  # aguardando revisão
+    "blocked": "#ff5f5f",  # bloqueada
+    "done": "#5fd787",  # concluída
+    "news": "#ffaf5f",  # com novidades
+}
+C = {
+    "info": "#5fafff",
+    "warn": "#ffaf5f",
+    "bad": "#ff5f5f",
+    "sec": "#b8b8b8",
+    "label": "#9e9e9e",
+    "key": "bold #d7afff",
+}
+KEY_W = 8
+ALERT = {"security": ("◆", "bad"), "ops": ("●", "warn")}
+
+
+def alerts(data):
+    items = data.get("attention", [])
+    return sorted(items, key=lambda a: a.get("kind") != "security")
+
+
+def load(path):
+    with open(path, encoding="utf-8") if path != "-" else sys.stdin as fh:
+        data = json.load(fh)
+    missing = [f for f in ("date", "top") if f not in data]
+    missing += [f"top.{f}" for f in ("key", "action", "why", "command") if f not in data.get("top", {})]
+    if missing:
+        sys.exit(f"render-overview: faltam campos no JSON: {', '.join(missing)}")
+    data["kpis"] = [k for k in data.get("kpis", []) if k.get("n") or k.get("keep")]
+    return data
+
+
+def key_width(data):
+    keys = [data["top"]["key"]] + [i["key"] for s in ("actions", "attention", "waiting") for i in data.get(s, [])]
+    return max([KEY_W] + [len(k) for k in keys])
+
+
+# --- Rich -------------------------------------------------------------------
+
+
+def render_rich(data, width, out):
+    from rich import box
+    from rich.console import Console
+    from rich.panel import Panel
+    from rich.style import Style
+    from rich.table import Table
+    from rich.text import Text
+
+    console = Console(file=out, force_terminal=True, color_system="truecolor", width=width)
+    kw = key_width(data)
+    links = data.get("links", {})
+    pattern = re.compile(
+        "|".join(r"(?<![\w#/])" + re.escape(k) + r"(?![\w])" for k in sorted(links, key=len, reverse=True))
+    ) if links else None
+
+    def lk(text):
+        if pattern:
+            for m in pattern.finditer(text.plain):
+                text.stylize(Style(link=links[m.group()], underline=True), m.start(), m.end())
+        return text
+
+    def key(item, style):
+        t = Text(item["key"], style=style)
+        url = item.get("url") or links.get(item["key"])
+        if url:
+            t.stylize(Style(link=url, underline=True))
+        return t
+
+    def grid(*widths):
+        t = Table.grid(padding=(0, 1))
+        for w in widths:
+            t.add_column(width=w, no_wrap=True) if w else t.add_column(ratio=1, overflow="fold")
+        return t
+
+    def panel(body, title, color):
+        return Panel(body, title=f"[bold]{title}[/]", title_align="left",
+                     border_style=color, box=box.ROUNDED, padding=(0, 1))
+
+    def section(title):
+        console.print(Text(f" {title}", style="bold"))
+
+    console.print(Text.assemble(("Work Overview", "bold"), (f"  {data['date']}", C["sec"])))
+    if data.get("period"):
+        console.print(Text(data["period"], style=C["sec"]))
+    if data["kpis"]:
+        console.print(Text("  ").join(
+            Text.assemble((f"{k['n']} ", f"bold {TONES.get(k.get('tone'), C['sec'])}"),
+                          (k["label"], TONES.get(k.get("tone"), C["sec"])))
+            for k in data["kpis"]))
+    console.print()
+
+    top = data["top"]
+    g = grid(max(kw, 7), None)
+    g.add_row(key(top, C["key"]), lk(Text(top.get("title", ""), style=C["sec"])))
+    g.add_row(Text("Ação", style=C["label"]), lk(Text(top["action"], style="bold")))
+    g.add_row(Text("Por quê", style=C["label"]), lk(Text(top["why"])))
+    g.add_row(Text("Ver", style=C["label"]), Text(top["command"], style=f"bold {C['info']}"))
+    console.print(panel(g, "Retomar primeiro", C["info"]))
+
+    if data.get("actions"):
+        section("Próximas ações")
+        g = grid(2, kw, None)
+        for i, a in enumerate(data["actions"], 2):
+            body = Text()
+            body.append(a["action"], style="bold")
+            if a.get("why"):
+                body.append("\n" + a["why"], style=C["sec"])
+            g.add_row(Text(str(i), style=C["label"], justify="right"), key(a, C["key"]), lk(body))
+        console.print(g)
+        console.print()
+
+    if data.get("attention"):
+        g = grid(1, kw, None)
+        for a in alerts(data):
+            glyph, tone = ALERT.get(a.get("kind"), ALERT["ops"])
+            g.add_row(Text(glyph, style=C[tone]),
+                      key(a, f"bold {C[tone]}" if tone == "bad" else "bold"), lk(Text(a["msg"])))
+        console.print(panel(g, "Atenção", C["warn"]))
+
+    if data.get("waiting"):
+        section("Aguardando terceiros")
+        g = grid(2, kw, None)
+        for w in data["waiting"]:
+            g.add_row(Text(""), key(w, "bold"), lk(Text(w["msg"], style=C["sec"])))
+        console.print(g)
+        console.print()
+
+    for line in data.get("footer", []):
+        console.print(lk(Text(line, style=f"italic {C['sec']}")))
+
+
+# --- Texto simples (sem Rich) ----------------------------------------------
+
+
+def render_plain(data, width, out):
+    kw = key_width(data)
+
+    def put(s=""):
+        out.write(s + "\n")
+
+    def hang(prefix, text, indent):
+        put(textwrap.fill(text, width, initial_indent=prefix, subsequent_indent=" " * indent))
+
+    put(f"Work Overview · {data['date']}")
+    head = [data["period"]] if data.get("period") else []
+    head += [f"{k['n']} {k['label']}" for k in data["kpis"]]
+    if head:
+        hang("", " · ".join(head), 0)
+    put()
+
+    top = data["top"]
+    hang("", f"RETOMAR PRIMEIRO  {top['key']}" + (f" — {top['title']}" if top.get("title") else ""), 18)
+    for label, value in (("Ação", top["action"]), ("Por quê", top["why"]), ("Ver", top["command"])):
+        hang(f"  {label:<8} ", value, 11)
+    put()
+
+    if data.get("actions"):
+        put("PRÓXIMAS AÇÕES")
+        ind = 4 + kw + 1
+        for i, a in enumerate(data["actions"], 2):
+            hang(f" {i:>2} {a['key']:<{kw}} ", a["action"], ind)
+            if a.get("why"):
+                hang(" " * ind, a["why"], ind)
+        put()
+
+    for title, items in (("ATENÇÃO", alerts(data)), ("AGUARDANDO TERCEIROS", data.get("waiting"))):
+        if items:
+            put(title)
+            for a in items:
+                mark = ALERT.get(a.get("kind"), ALERT["ops"])[0] if title == "ATENÇÃO" else " "
+                hang(f"  {mark} {a['key']:<{kw}} ", a["msg"], 5 + kw)
+            put()
+
+    for line in data.get("footer", []):
+        hang("", line, 0)
+
+
+def main():
+    p = argparse.ArgumentParser(description="Renderiza o relatório do /work-overview.")
+    p.add_argument("data", help="arquivo JSON, ou - para ler da entrada padrão")
+    p.add_argument("--out", help="grava também neste arquivo, para ver com `! cat`")
+    p.add_argument("--width", type=int, default=int(os.environ.get("WORK_OVERVIEW_WIDTH") or 80),
+                   help="largura em colunas, de 60 a 100 (padrão 80 ou $WORK_OVERVIEW_WIDTH)")
+    p.add_argument("--plain", action="store_true", help="força o texto simples, sem Rich")
+    args = p.parse_args()
+
+    data = load(args.data)
+    width = max(60, min(args.width, 100))
+    buf = io.StringIO()
+    try:
+        if args.plain:
+            raise ImportError
+        render_rich(data, width, buf)
+    except ImportError:
+        render_plain(data, width, buf)
+
+    sys.stdout.write(buf.getvalue())
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            fh.write(buf.getvalue())
+
+
+if __name__ == "__main__":
+    main()

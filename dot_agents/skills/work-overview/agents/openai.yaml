@@ -1,0 +1,4 @@
+interface:
+  display_name: "Work Overview"
+  short_description: "Where you left off across all work: state, changes and what to resume first"
+  default_prompt: "Use $work-overview to show where I left off and what to resume first."

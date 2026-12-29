@@ -31,8 +31,10 @@ scripts/windows/
 .claude/
 .agents/skills/portugues-tecnico-controlado/
 .agents/skills/start-task/
+.agents/skills/work-overview/
 .claude/skills/portugues-tecnico-controlado
 .claude/skills/start-task
+.claude/skills/work-overview
 
 {{ end }}
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Task Overview"
+  short_description: "Rebuild one task's context, reasoning and next action, then continue"
+  default_prompt: "Use $task-overview to rebuild where I left off on this task."

@@ -18,38 +18,42 @@ resume an interrupted installation, run `chezmoi apply -v`.
 
 Tool versions live in `dot_config/mise/config.toml.tmpl`. Update them deliberately
 and run `.github/scripts/validate.sh` before committing. The Neovim version and
-`lazy-lock.json` must be updated together. GitHub Actions also installs the full
-configuration as an unprivileged user on clean Ubuntu 26.04, checks PHP
-extensions and shell activation, and applies it twice to check repeatability.
+`lazy-lock.json` must be updated together.
 
 ### Keybindings in Neovim
 
-| **Command**        | **Description**                                                     |
-|--------------------|---------------------------------------------------------------------|
-| `<tab>`            | Switches to the previous buffer.                                   |
-| `<leader>t`        | Runs tests using a custom script.                                  |
-| `<leader>w`        | Saves the current file.                                            |
-| `<leader>gs`       | Toggle split line (TSJToggle).                                     |
-| `<leader>gb`       | Toggles GitBlame.                                                  |
-| `<leader>lg`       | Opens LazyGit.                                                     |
-| `<leader>lf`       | Format code.                                                       |
-| `gi`               | Opens the implementation of the current function or variable.      |
-| `gr`               | Shows references for the current function or variable.             |
-| `K`                | Shows hover information for the item under the cursor.             |
-| `r`                | Renames the item under the cursor.                                 |
-| `<leader>ff`       | Opens Telescope to search for files.                               |
-| `<leader>fo`       | Opens Telescope for recent files (only files from the current directory). |
-| `<leader>fg`       | Opens Telescope for Git status.                                    |
-| `<leader>fb`       | Opens Telescope to list open buffers.                              |
-| `<leader>fb`       | Opens Telescope to list TODOs not pushed yet.                      |
-| `<leader>sg`       | Starts live search using Telescope.                                |
-| `<leader>e`        | Toggles the visibility of NvimTree (file explorer).                |
-| `<leader>E`        | Locates and focuses on the current file in NvimTree.               |
-| `s`                | Starts Flash search (works in normal, visual, and operator modes). |
-| `S`                | Starts Flash Treesitter search (works in normal, visual, and operator modes). |
-| `r`                | Starts remote Flash (works in operator mode).                      |
-| `R`                | Starts Treesitter search in operator and visual modes.             |
-| `<c-s>`            | Toggles Flash search in command-line mode.                         |
+<details>
+<summary>Keybindings (25)</summary>
+
+| **Command**  | **Description**                                                     |
+|--------------|---------------------------------------------------------------------|
+| `<tab>`      | Switches to the previous buffer.                                    |
+| `<leader>w`  | Saves the current file.                                             |
+| `<leader>t`  | Runs tests using a custom script.                                   |
+| `<leader>lf` | Formats the code.                                                   |
+| `<leader>gs` | Toggles split line (TSJToggle).                                     |
+| `<leader>gb` | Toggles GitBlame.                                                   |
+| `<leader>lg` | Opens LazyGit.                                                      |
+| `gi`         | Goes to the implementation of the function or variable.            |
+| `gr`         | Shows references to the function or variable.                       |
+| `K`          | Shows hover information for the item under the cursor.             |
+| `r`          | Renames the item under the cursor (normal mode).                    |
+| `<leader>ff` | Telescope: files.                                                   |
+| `<leader>fo` | Telescope: recent files from the current directory.                 |
+| `<leader>fg` | Telescope: git status.                                              |
+| `<leader>fb` | Telescope: open buffers.                                            |
+| `<leader>ft` | Telescope: TODOs in files changed since `origin/main`.              |
+| `<leader>sg` | Telescope: live grep.                                               |
+| `<leader>fp` | Telescope: live grep without test folders.                          |
+| `<leader>e`  | Toggles NvimTree (file explorer).                                   |
+| `<leader>E`  | Shows the current file in NvimTree.                                 |
+| `s`          | Flash search (normal, visual and operator modes).                   |
+| `S`          | Flash Treesitter search (normal, visual and operator modes).        |
+| `r`          | Remote Flash (operator mode).                                       |
+| `R`          | Treesitter search (operator and visual modes).                      |
+| `<c-s>`      | Toggles Flash search in the command line.                           |
+
+</details>
 
 Files changed outside Neovim, for example by Claude Code, reload when you come back to it: a `checktime` autocmd runs on focus, and tmux has `focus-events on`.
 
@@ -65,9 +69,18 @@ These use the left Alt and no prefix. The right Alt is AltGr in the `us alt-intl
 | `Alt+W`                       | Goes back to the last used window.                                  |
 | `Alt+S`                       | Window list with preview.                                           |
 | `Alt+F`                       | Finds a window by name or folder (fzf).                             |
-| `Alt+N`                       | Opens a window in the current folder and asks for its name. Empty keeps the automatic name; Esc opens nothing. |
-| `Alt+R`                       | Renames the current window. My open Jira tasks are listed below the field (from the Atlassian MCP, refreshed in the background): Tab moves to one and Enter uses its short name, and typing again goes back to the typed name. `Alt+R` again in the field asks Claude (Haiku) for a name from the folder, branch, last lines of the window and the other window names, in about 2 seconds. Lines that look like secrets are dropped before sending. |
-| `Alt+X`                       | Closes the current window after confirming. "cancel" is selected first, so pressing Enter by reflex keeps the window. |
+| `Alt+N`                       | Opens a window in the current folder and asks for its name.        |
+| `Alt+R`                       | Renames the current window, with my Jira tasks and a suggested name.  |
+| `Alt+X`                       | Closes the current window after confirming.                        |
+
+<details>
+<summary>How the popups behave</summary>
+
+- `Alt+N`: an empty name keeps the automatic one; Esc opens nothing.
+- `Alt+R`: my open Jira tasks are listed below the field (from the Atlassian MCP, refreshed in the background). Tab moves to one and Enter uses its short name; typing again goes back to the typed name. `Alt+R` again in the field asks Claude (Haiku) for a name from the folder, branch, last lines of the window and the other window names, in about 2 seconds. Lines that look like secrets are dropped before sending.
+- `Alt+X`: "cancel" is selected first, so pressing Enter by reflex keeps the window.
+
+</details>
 
 The popups (`Alt+F`, `Alt+N`, `Alt+R`, `Alt+X`) are scripts in `~/.local/bin/tmux-*` (source: `dot_local/bin/executable_tmux-*`).
 

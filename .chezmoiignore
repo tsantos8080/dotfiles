@@ -1,5 +1,7 @@
 README.md
 **/__pycache__
+# Código do programa review: instalado pelo run_onchange_after_install-review.sh, não copiado para o home
+review
 
 {{ if eq .chezmoi.os "windows" }}
 

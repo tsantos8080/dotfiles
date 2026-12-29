@@ -1,0 +1,21 @@
+# Configuração do `review` (código em review/ na fonte do chezmoi). Valores ausentes usam o padrão.
+# O que é da empresa (abas e site do Jira) fica em ~/.config/review/config.local.toml, fora do git:
+# uma chave de lá substitui a daqui, e [[sections]] de lá troca todas as abas.
+max_concurrent = 2         # análises ao mesmo tempo; as outras esperam na fila
+idle_minutes = 10          # processo de um PR sem atividade encerra; a sessão é retomada pelo id
+model = ""                 # vazio: modelo padrão da conta
+effort = ""                # low, medium, high, xhigh, max; vazio: padrão
+skill_dir = "~/.agents/skills/assist-review"
+instructions = "~/.claude/CLAUDE.md"
+jira_site = ""             # site do Jira (empresa.atlassian.net); vazio, a análise segue sem a tarefa
+section_cache_minutes = 5  # quanto tempo a lista de uma aba vale antes de buscar de novo (r força)
+
+# Abas da tela inicial, nesta ordem (tab, ←→ ou 1-9). Sem nenhuma aqui nem no local, valem estas:
+# Direto, Para mim (--requested), Meus (--mine) e Merge (--history).
+# Cada aba: title, query (sintaxe da busca do GitHub) e, opcionais, short_title, flag e limit (até 100).
+# org: e repo: na mesma query se somam (OU). Para um repositório só, use repo:dono/nome sem org:.
+#
+# [[sections]]
+# title = "Para mim (direto)"
+# short_title = "Direto"
+# query = "is:pr is:open review:required user-review-requested:@me -reviewed-by:@me"

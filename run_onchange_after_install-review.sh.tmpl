@@ -1,0 +1,11 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/bin/sh
+# Instala o comando `review` a partir de review/ na fonte do chezmoi. A instalação é
+# editável: uma mudança no código vale na hora. O chezmoi roda o script de novo
+# quando as dependências mudam.
+# pyproject.toml: {{ include "review/pyproject.toml" | sha256sum }}
+# uv.lock: {{ include "review/uv.lock" | sha256sum }}
+set -e
+command -v uv >/dev/null || { echo "review: uv não encontrado (instale pelo mise); pulei a instalação"; exit 0; }
+uv tool install --quiet --force --editable "{{ .chezmoi.sourceDir }}/review"
+{{ end -}}

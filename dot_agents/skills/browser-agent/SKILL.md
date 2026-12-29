@@ -9,6 +9,8 @@ description: >-
   "tira um screenshot", "open a website", "test this web app", "fill out a form", "login to a site",
   exploratory testing and QA. Use only against local or staging environments.
 allowed-tools: Bash(agent-browser:*), Bash(npx agent-browser:*)
+metadata:
+  summary: "Automatizar navegador"
 ---
 
 # agent-browser

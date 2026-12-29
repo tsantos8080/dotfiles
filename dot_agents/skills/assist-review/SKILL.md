@@ -2,6 +2,8 @@
 name: assist-review
 description: Code review interativo de um PR do GitHub - recupera o contexto (PR, Jira, código, testes, checks, reviews anteriores), mostra um briefing, investiga por risco e apresenta cada achado num popup do tmux, onde o usuário aceita, descarta, edita, refina com IA, conversa livremente, pede perspectivas de engenharia, aprende, cria os próprios comentários e, só ao digitar "enviar", publica como review pendente (ou Comment, Approve, Request changes). Fora do tmux, no próprio chat. Aceita número ou URL do PR, ou nada (PR da branch atual), e os modos --quick, --deep e --learn. Use quando o usuário chamar /assist-review ou pedir "revisa o PR 4821 comigo", "review interativo do PR".
 argument-hint: "<pr-number | pr-url> [--quick | --deep | --learn]"
+metadata:
+  summary: "Revisar pull requests"
 ---
 
 # PR review

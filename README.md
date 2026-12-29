@@ -213,19 +213,60 @@ The icons come from JetBrains Mono Nerd Font.
 
 ### Agent skills
 
-Personal skills for Claude Code and Codex live in `~/.agents/skills` (source: `dot_agents/skills/`), which Codex reads directly. Claude Code gets them through symlinks in `~/.claude/skills` (source: `dot_claude/skills/symlink_*.tmpl`). Invoke with `/<name>` in Claude Code or `$<name>` in Codex, or just describe the task.
+Personal skills for Claude Code and Codex live in `~/.agents/skills` (source: `dot_agents/skills/`), which Codex reads directly. Claude Code gets them through symlinks in `~/.claude/skills` (source: `dot_claude/skills/symlink_*.tmpl`). Invoke with `/<name>` in Claude Code or `$<name>` in Codex, or just describe the task. Names follow `<namespace>-<action>`, grouped by intent. In the terminal, `whelp` lists them; `whelp <namespace>` or `whelp <skill>` narrows it down.
 
-| **Skill**                        | **What it does**                                                                                              | **When to use**                                                              | **Source**                                                      |
-|----------------------------------|---------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|-----------------------------------------------------------------|
-| `assist-grill`                   | Interviews you in rounds of numbered questions, each with a recommended answer, until no decision is left open. | To stress-test a plan, design or task understanding. | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) |
-| `assist-verify-plan`             | Lists what must be true after a change, how each point could fail with green tests, and the evidence to prove it; runs the plan at the end. | Before non-trivial features, fixes, data migrations or integrations.        | own                                                             |
-| `assist-verify`                  | Requires running the checks and reading the output before claiming something is done, fixed or passing.      | Before saying "done", committing or opening a PR.                           | [obra/superpowers](https://github.com/obra/superpowers) (MIT)   |
-| `assist-debug`                   | Root cause before any fix: reproduce, trace the data, test one hypothesis at a time, then fix with a test.    | Any bug, failing test or unexpected behavior.                               | [obra/superpowers](https://github.com/obra/superpowers) (MIT)   |
-| `learn-diff`                     | Explains a diff, branch or PR in an interactive HTML page (background, intuition, code walkthrough) that ends with a 5-question quiz. Saves to `~/Documents/explain-diff/`. | Before asking for review, to check you understand the change. | adapted from [Geoffrey Litt's gist](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524) |
-| `learn-simulate`                 | Builds an interactive HTML page to play with one rule of the system: pick a case, guess, see the result step by step. The model is checked against the real code. Saves to `~/Documents/explain-diff/`. | To understand a tricky behavior, a review comment or the difference between solutions. | own, inspired by [Geoffrey Litt](https://www.geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck) |
-| `browser-agent`                  | Drives a separate Chrome from the CLI: navigate, click, fill, screenshot, list the API calls a screen makes, record HAR, mock responses. CLI installed via mise. | To explore or validate front-end behavior, mainly which endpoints a screen calls. Local/staging only. | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) (Apache-2.0, modified) |
-| `text-humanize`                  | Rewrites AI-sounding text so it reads like a person wrote it, without changing the facts.                     | Docs, PR descriptions, posts or messages that sound generated.              | [blader/humanizer](https://github.com/blader/humanizer) v3.1.0 (MIT) |
-| `work-reflect`                   | Reads recent Claude Code sessions, finds repeated manual work and suggests the lightest fix, or none.        | Occasionally (e.g. monthly) to tune skills, instructions and settings.      | adapted from [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim) (MIT) |
+<!-- whelp:begin (gerado por `whelp --readme README.md`; não edite à mão) -->
+
+#### `work`
+
+| Comando | Descrição |
+|---|---|
+| `/work-overview` | Visão geral do trabalho |
+| `/work-reflect` | Identificar automações |
+
+#### `task`
+
+| Comando | Descrição |
+|---|---|
+| `/task-overview` | Recuperar contexto de uma tarefa |
+
+#### `learn`
+
+| Comando | Descrição |
+|---|---|
+| `/learn-diff` | Entender alterações |
+| `/learn-quiz` | Testar compreensão |
+| `/learn-simulate` | Experimentar comportamentos |
+
+#### `assist`
+
+| Comando | Descrição |
+|---|---|
+| `/assist-debug` | Investigar bugs |
+| `/assist-grill` | Questionar decisões |
+| `/assist-review` | Revisar pull requests |
+| `/assist-verify` | Comprovar resultados |
+| `/assist-verify-plan` | Planejar verificações |
+
+#### `text`
+
+| Comando | Descrição |
+|---|---|
+| `/text-humanize` | Humanizar textos |
+| `/text-ptc` | Português técnico controlado |
+
+#### `browser`
+
+| Comando | Descrição |
+|---|---|
+| `/browser-agent` | Automatizar navegador |
+| `/browser-record` | Gravar evidências |
+
+<!-- whelp:end -->
+
+Each short description is `metadata.summary` in the skill's `SKILL.md`. After changing one, run `whelp --readme README.md` from the chezmoi source; `.github/scripts/validate.sh` fails when this list is out of date.
+
+Third-party origins: `assist-grill` from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); `assist-debug` and `assist-verify` from [obra/superpowers](https://github.com/obra/superpowers) (MIT); `browser-agent` from [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) (Apache-2.0, modified); `text-humanize` from [blader/humanizer](https://github.com/blader/humanizer) v3.1.0 (MIT); `text-ptc` by Kayque Rotondo (MIT); `work-reflect` adapted from [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim) (MIT); `learn-diff` adapted from [Geoffrey Litt's gist](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524); `learn-simulate` inspired by [Geoffrey Litt](https://www.geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck).
 
 Skills that read Logseq use the graph set in `logseqDir` (asked once by `chezmoi init`, stored in `~/.config/chezmoi/chezmoi.toml`, default `~/Documents/Notes`).
 

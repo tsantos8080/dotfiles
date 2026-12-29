@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Catálogo das skills dos agentes, agrupado por namespace.
+
+  whelp                  todas as skills
+  whelp learn            um namespace
+  whelp learn-quiz       uma skill (aceita /learn-quiz)
+  whelp --readme FILE    atualiza o catálogo do README (--check só confere)
+
+Lê o frontmatter de ~/.agents/skills/*/SKILL.md (outra pasta com --dir): o
+nome, metadata.summary (descrição curta) e, no detalhe, description,
+argument-hint e disable-model-invocation. Só a ordem dos namespaces mora aqui;
+o resto mora no SKILL.md. Sem rede, sem IA.
+"""
+
+import argparse
+import difflib
+import os
+import re
+import shutil
+import sys
+import textwrap
+from pathlib import Path
+
+NAMESPACES = ("work", "task", "learn", "assist", "text", "browser")  # ordem de exibição
+README_BEGIN = "<!-- whelp:begin (gerado por `whelp --readme README.md`; não edite à mão) -->"
+README_END = "<!-- whelp:end -->"
+FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+
+
+# --- leitura ---------------------------------------------------------------------
+
+def scalar(text):
+    text = text.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        return text[1:-1]
+    return text
+
+
+def frontmatter(path):
+    """O pedaço de YAML que as skills usam: chave: valor, blocos | e >, e um nível de mapa."""
+    match = FRONTMATTER.match(path.read_text(encoding="utf-8"))
+    if not match:
+        return {}
+    data, lines, i = {}, match.group(1).split("\n"), 0
+    while i < len(lines):
+        key, _, value = lines[i].partition(":")
+        i += 1
+        if not key or key[0].isspace():
+            continue
+        block = []
+        while i < len(lines) and (lines[i].startswith(" ") or not lines[i].strip()):
+            block.append(lines[i])
+            i += 1
+        value = value.strip()
+        if value and value[0] in "|>":
+            joiner = "\n" if value[0] == "|" else " "
+            data[key] = joiner.join(line.strip() for line in block).strip()
+        elif value:
+            data[key] = scalar(value)
+        else:  # mapa aninhado (metadata)
+            data[key] = {k.strip(): scalar(v) for k, _, v in (line.partition(":") for line in block) if v}
+    return data
+
+
+def load(skills_dir):
+    skills = {}
+    for path in sorted(skills_dir.glob("*/SKILL.md")):
+        data = frontmatter(path)
+        name = data.get("name") or path.parent.name
+        meta = data.get("metadata") if isinstance(data.get("metadata"), dict) else {}
+        skills[name] = {**data, "summary": meta.get("summary", ""), "path": path}
+    return skills
+
+
+def namespace_of(name):
+    return name.split("-", 1)[0] if name.split("-", 1)[0] in NAMESPACES else None
+
+
+def groups(skills, only=None):
+    for ns in NAMESPACES:
+        if only and ns != only:
+            continue
+        members = [s for s in skills.values() if namespace_of(s["name"]) == ns]
+        if members:
+            yield ns, members
+
+
+# --- terminal --------------------------------------------------------------------
+
+def paint():
+    on = sys.stdout.isatty() and not os.environ.get("NO_COLOR") and os.environ.get("TERM") != "dumb"
+    # Só negrito e ciano: legíveis com fundo transparente no Kitty e no tmux.
+    return (lambda t: f"\033[1m{t}\033[0m" if on else t), (lambda t: f"\033[36m{t}\033[0m" if on else t)
+
+
+def print_catalog(skills, only=None):
+    bold, cyan = paint()
+    width = shutil.get_terminal_size((80, 24)).columns
+    shown = [s for _, members in groups(skills, only) for s in members]
+    if not shown:
+        sys.exit("whelp: nenhuma skill instalada" + (f" em {only}" if only else ""))
+    column = max(len(s["name"]) + 1 for s in shown) + 2
+    for index, (ns, members) in enumerate(groups(skills, only)):
+        if index:
+            print()
+        print(bold(ns))
+        for skill in members:
+            command = "/" + skill["name"]
+            room = max(20, width - 2 - column)
+            lines = textwrap.wrap(skill["summary"], room) or [""]
+            print(f"  {cyan(command.ljust(column))}{lines[0]}")
+            for line in lines[1:]:
+                print(" " * (2 + column) + line)
+
+
+def print_skill(skill):
+    bold, cyan = paint()
+    width = min(shutil.get_terminal_size((80, 24)).columns, 100)
+    hint = skill.get("argument-hint", "")
+    print(cyan("/" + skill["name"]) + (f" {hint}" if hint else ""))
+    if skill["summary"]:
+        print(bold(skill["summary"]))
+    print()
+    for paragraph in skill.get("description", "").split("\n"):
+        print(textwrap.fill(paragraph, width) if paragraph else "")
+    print()
+    manual = str(skill.get("disable-model-invocation", "")).lower() == "true"
+    print(f"{bold('Chamada')}  " + ("só manual" if manual else "manual ou automática, pela descrição"))
+    print(f"{bold('Arquivo')}  {str(skill['path']).replace(str(Path.home()), '~', 1)}")
+
+
+# --- README ----------------------------------------------------------------------
+
+def markdown(skills):
+    out = [README_BEGIN]
+    for ns, members in groups(skills):
+        out += ["", f"#### `{ns}`", "", "| Comando | Descrição |", "|---|---|"]
+        out += [f"| `/{s['name']}` | {s['summary']} |" for s in members]
+    return "\n".join(out + ["", README_END])
+
+
+def update_readme(readme, skills, check):
+    text = readme.read_text(encoding="utf-8")
+    start, end = text.find(README_BEGIN), text.find(README_END)
+    if start < 0 or end < 0:
+        sys.exit(f"whelp: {readme} não tem os marcadores {README_BEGIN!r} e {README_END!r}")
+    new = text[:start] + markdown(skills) + text[end + len(README_END):]
+    if check:
+        if new != text:
+            sys.exit(f"whelp: o catálogo de {readme} está desatualizado; rode whelp --readme {readme}")
+        return
+    if new != text:
+        readme.write_text(new, encoding="utf-8")
+        print(f"atualizado: {readme}")
+
+
+# --- entrada ---------------------------------------------------------------------
+
+def main():
+    parser = argparse.ArgumentParser(prog="whelp", description=__doc__.split("\n")[0])
+    parser.add_argument("query", nargs="?", help="namespace (learn) ou skill (learn-quiz)")
+    parser.add_argument("--dir", type=Path, help="pasta das skills (padrão: ~/.agents/skills)")
+    parser.add_argument("--readme", type=Path, help="README a atualizar (lê as skills de dot_agents/skills ao lado)")
+    parser.add_argument("--check", action="store_true", help="com --readme: só confere, sai com 1 se desatualizado")
+    args = parser.parse_args()
+
+    if args.readme:
+        skills_dir = args.dir or args.readme.resolve().parent / "dot_agents" / "skills"
+        update_readme(args.readme, load(skills_dir), args.check)
+        return
+
+    skills = load(args.dir or Path.home() / ".agents" / "skills")
+    query = (args.query or "").lstrip("/").rstrip("-")
+    if not query:
+        print_catalog(skills)
+    elif query in NAMESPACES:
+        print_catalog(skills, query)
+    elif query in skills:
+        print_skill(skills[query])
+    else:
+        options = list(NAMESPACES) + list(skills)
+        near = difflib.get_close_matches(query, options, n=3, cutoff=0.5)
+        hint = f" Quis dizer: {', '.join(near)}?" if near else " Rode whelp para ver o catálogo."
+        sys.exit(f"whelp: '{args.query}' não existe.{hint}")
+
+
+if __name__ == "__main__":
+    main()

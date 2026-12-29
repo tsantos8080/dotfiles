@@ -2,6 +2,8 @@
 name: work-overview
 description: Visão geral do trabalho para retomar o expediente - junta sessões recentes do Claude Code, notas do Logseq, git, PRs do GitHub e Jira, agrupa por atividade, diz o estado de cada uma (concluída, em andamento, bloqueada, aguardando revisão), o que mudou, por onde começar e a próxima ação, com o /task-overview de cada uma. Use quando o usuário chamar /work-overview ou perguntar "por onde começo", "o que tenho pendente", "o que ficou da semana passada", "me situa no trabalho" ao voltar de pausa, fim de semana ou folga. Para retomar uma atividade específica, use task-overview.
 argument-hint: "[period: today | since friday | last 7 days]"
+metadata:
+  summary: "Visão geral do trabalho"
 ---
 
 # Work overview

@@ -1,6 +1,8 @@
 ---
 name: learn-simulate
 description: Monta uma página HTML interativa em que a pessoa mexe numa regra do sistema, dá um palpite e vê o resultado passo a passo, para entender um comportamento, um problema apontado em revisão ou a diferença entre soluções. O modelo é conferido contra o código real. Use quando o usuário chamar /learn-simulate ou pedir "monta um simulador", "faz um joguinho pra eu entender", "quero brincar com essa regra" ou "simula esse caso". Para explicar uma mudança inteira, use learn-diff.
+metadata:
+  summary: "Experimentar comportamentos"
 ---
 
 # Simulador

@@ -2,6 +2,8 @@
 name: learn-quiz
 description: Quiz de recuperação ativa sobre uma atividade de trabalho - faz perguntas abertas, uma por vez, sobre o problema, as decisões, as alternativas, os riscos e os próximos passos, avalia cada resposta pelo sentido (não por palavras), adapta as perguntas às lacunas e termina com um diagnóstico do que revisar. Roda num popup do tmux; fora do tmux, no próprio chat. Aceita chave do Jira ou nada (detecta a atividade) e os modos --quick, --deep e --retry. Use quando o usuário chamar /learn-quiz ou pedir "me testa na PTB-1234", "quiz da tarefa", "vê se eu entendi o que foi feito". Para recuperar o contexto sem quiz, use task-overview.
 argument-hint: "<task-id> [--quick | --deep | --retry]"
+metadata:
+  summary: "Testar compreensão"
 ---
 
 # Task quiz

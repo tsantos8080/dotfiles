@@ -1,6 +1,8 @@
 ---
 name: learn-diff
 description: Explica uma mudança de código (diff, branch ou PR) numa página HTML interativa, com contexto, intuição, passeio pelo código e um quiz de 5 perguntas para conferir se a pessoa entendeu. Use quando o usuário chamar /learn-diff ou pedir "explica esse diff", "me explica essa branch/PR", "quero entender o que mudou" ou "quiz da mudança".
+metadata:
+  summary: "Entender alterações"
 ---
 
 # Explain Diff

@@ -2,6 +2,8 @@
 name: task-overview
 description: Retoma uma atividade específica - reconstrói o que estava sendo feito, por quê, o que foi descoberto, as decisões e o raciocínio, onde parou, o que mudou desde então e a próxima ação, correlacionando sessões do Claude Code, Jira, notas do Logseq, git, PRs e documentos, e oferece opções para continuar na mesma sessão. Aceita chave do Jira, nome da atividade, "last", PR, documento ou nada (detecta pela branch ou sessão atual). Use quando o usuário chamar /task-overview ou pedir "onde eu parei na PTB-1234", "me lembra do que eu estava fazendo em X", "retoma a análise de Y". Para a visão de todas as atividades, use work-overview.
 argument-hint: "<task-id | task-name | last>"
+metadata:
+  summary: "Recuperar contexto de uma tarefa"
 ---
 
 # Task overview

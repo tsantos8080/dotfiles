@@ -1,6 +1,8 @@
 ---
 name: assist-verify-plan
 description: Antes de implementar uma mudança não trivial, monta o plano de como provar que ela funciona, risco por risco, e no fim executa o plano e diz o que foi comprovado. Use antes de features, correções, refactors, migrations de dados ou integrações em que um teste unitário passando não basta como prova, ou quando o usuário pedir "plano de verificação", "como vou saber que funciona", "verification plan". Não use para mudanças triviais.
+metadata:
+  summary: "Planejar verificações"
 ---
 
 # Plano de verificação

@@ -23,6 +23,11 @@ jobs:
           sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
+      # validate.sh checks .zshrc and the zsh scripts; the Ubuntu runner has no zsh.
+      - name: Install zsh
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+
       - name: Install pyyaml
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"

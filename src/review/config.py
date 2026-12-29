@@ -1,6 +1,10 @@
 """Configuração do review: arquivo TOML opcional, com padrões que funcionam sem ele.
 
-Arquivo: ~/.config/review/config.toml (o chezmoi instala). Chaves:
+Arquivos: ~/.config/review/config.toml (o chezmoi instala, vai para o git) e, por
+cima dele, ~/.config/review/config.local.toml (fora do git), para o que não deve
+ir para os dotfiles, como as abas e o site do Jira da empresa. Uma chave do
+arquivo local substitui a do principal; `sections` no local troca todas as abas.
+Chaves:
 
     max_concurrent = 2        # análises rodando ao mesmo tempo; o resto espera na fila
     idle_minutes = 10         # sem atividade, o processo do PR encerra (a sessão é retomada pelo id)
@@ -35,6 +39,11 @@ from pathlib import Path
 import review_store as store
 
 CONFIG_FILE = Path(os.environ.get("REVIEW_CONFIG", Path.home() / ".config" / "review" / "config.toml"))
+
+
+def local_file() -> Path:
+    """O arquivo local fica ao lado do principal: config.toml → config.local.toml."""
+    return CONFIG_FILE.with_name(CONFIG_FILE.stem + ".local" + CONFIG_FILE.suffix)
 
 
 @dataclass(frozen=True)
@@ -92,11 +101,12 @@ class Config:
 
 
 def load() -> Config:
-    """Lê o arquivo, se existir. Chave desconhecida é ignorada; valor fora do tipo cai no padrão."""
+    """Lê o arquivo principal e o local, se existirem. Chave desconhecida é ignorada; valor fora do tipo cai no padrão."""
     data: dict = {}
-    if CONFIG_FILE.exists():
-        with CONFIG_FILE.open("rb") as handle:
-            data = tomllib.load(handle)
+    for path in (CONFIG_FILE, local_file()):
+        if path.exists():
+            with path.open("rb") as handle:
+                data.update(tomllib.load(handle))
     defaults = Config()
     return Config(
         max_concurrent=max(1, int(data.get("max_concurrent", defaults.max_concurrent))),

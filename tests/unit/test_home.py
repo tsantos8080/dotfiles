@@ -112,6 +112,16 @@ class HomeTest(Base):
 
 
 class ConfigTest(unittest.TestCase):
+    def test_local_file_overrides_main(self):
+        folder = Path(tempfile.mkdtemp())
+        (folder / "config.toml").write_text('max_concurrent = 3\njira_site = ""\n')
+        (folder / "config.local.toml").write_text('jira_site = "x.atlassian.net"\n'
+                                                  '[[sections]]\ntitle = "Fila"\nquery = "repo:o/r"\n')
+        with mock.patch.object(config_module, "CONFIG_FILE", folder / "config.toml"):
+            loaded = config_module.load()
+        self.assertEqual((3, "x.atlassian.net", ("Fila",)),
+                         (loaded.max_concurrent, loaded.jira_site, tuple(s.title for s in loaded.sections)))
+
     def test_sections_from_file_and_defaults(self):
         path = Path(tempfile.mkdtemp()) / "c.toml"
         path.write_text('[[sections]]\ntitle = "X"\nquery = "is:pr"\nflag = "mine"\nlimit = 500\n'

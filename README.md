@@ -63,9 +63,17 @@ versão aprovada) e só depois do `enviar`.
 
 As rodadas ficam em `~/.local/state/pr-review` (a mesma pasta da skill), com os
 clones e worktrees em `repos/` e `worktrees/` dentro dela. Configuração em
-`~/.config/review/config.toml`, instalada pelo chezmoi.
+`~/.config/review/config.toml`, instalada pelo chezmoi, e por cima dela
+`~/.config/review/config.local.toml`, fora do git, para as abas e o site do Jira
+da empresa.
 
 ## Desenvolvimento
+
+O código mora nos dotfiles, em `review/` na fonte do chezmoi
+(`~/.local/share/chezmoi/review`), numa pasta que o chezmoi não copia para o
+home. O script `run_onchange_after_install-review.sh` instala o comando com
+`uv tool install --editable` apontando para essa pasta, então uma edição ali vale
+na hora; o script roda de novo quando o `pyproject.toml` ou o `uv.lock` mudam.
 
 ```bash
 uv run python -m unittest discover -s tests/unit          # regras novas

@@ -151,28 +151,36 @@ painéis do Rich. Ele deve ser lido em cerca de 30 segundos e caber numa tela.
    escrito numa nota ou na sessão. Não monte URL de chave, PR ou erro que não
    apareceu numa dessas fontes; deixe sem link.
 
-2. **Renderize e confira:**
+2. **Renderize e confira** a saída antes de abrir para o usuário:
 
    ```bash
    S=~/.agents/skills/work-overview/scripts/render-overview.py
-   uv run -q --script "$S" <scratchpad>/work-overview.json --out <scratchpad>/work-overview.ansi \
-     || python3 "$S" <scratchpad>/work-overview.json --out <scratchpad>/work-overview.ansi
+   uv run -q --script "$S" <scratchpad>/work-overview.json || python3 "$S" <scratchpad>/work-overview.json
    ```
 
-   O primeiro comando usa o Rich pelo `uv`. Se ele falhar, o segundo
-   renderiza o mesmo conteúdo em texto simples. A largura padrão é 80 colunas
-   (`--width` ou `WORK_OVERVIEW_WIDTH`, de 60 a 100). Leia a saída: se algo
-   ficou cortado ou fora de ordem, corrija o JSON e renderize de novo.
+   O primeiro comando usa o Rich pelo `uv`; se falhar, o segundo renderiza o
+   mesmo conteúdo em texto simples. Leia a saída: se algo ficou cortado,
+   repetido ou fora de ordem, corrija o JSON e renderize de novo.
 
-3. **Entregue.** O usuário não vê a saída do Bash. A resposta final é só
-   esta linha, sem repetir o relatório em Markdown:
+3. **Abra para o usuário.** O usuário não vê a saída do Bash:
 
-   ```
-   Relatório pronto. Para ver: `! cat <scratchpad>/work-overview.ansi`
+   ```bash
+   uv run -q --script "$S" <scratchpad>/work-overview.json --show --out <scratchpad>/work-overview.ansi
    ```
 
-   Se a renderização falhar nos dois comandos, aí sim responda em Markdown,
-   com as mesmas seções e na mesma ordem, e diga que o script falhou.
+   O `--show` guarda o relatório em `~/.local/state/work-overview/last.json` (fora
+   do git, pasta 700 e arquivo 600) e o abre num popup do tmux de 95% da
+   tela, renderizado na largura do popup. O usuário fecha com `q` e reabre o
+   último relatório com `prefix + W`, sem nova análise.
+
+   - Se o comando imprimir `popup: aberto`, a resposta é só esta linha, sem
+     repetir o relatório em Markdown:
+     `Relatório aberto no popup do tmux (q fecha, prefix + W reabre).`
+   - Se imprimir `popup: não abriu (...)` (fora do tmux, ou o tmux falhou), o
+     script já renderizou do jeito convencional e gravou o `--out`. Responda
+     só com: `Relatório pronto. Para ver: ! cat <scratchpad>/work-overview.ansi`.
+   - Se a renderização falhar de todo, responda em Markdown com as mesmas
+     seções e na mesma ordem, e diga que o script falhou.
 
 Regras do conteúdo:
 

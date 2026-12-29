@@ -71,10 +71,15 @@ Codex, `$work-overview` e `$task-overview`.
   limitam isso a pedidos de retomada.
 - **Relatório no terminal, só no `work-overview`.** Painel "Retomar
   primeiro", lista de próximas ações, painel de atenção e rodapé, com cores
-  por estado. O usuário não vê a saída do Bash, então o script grava o
-  relatório num arquivo e a skill responde só com `! cat <arquivo>`. A largura
-  é fixa (80 colunas por padrão) porque nem o Bash nem o `!` sabem a largura
-  da janela. O `task-overview` continua em Markdown.
+  por estado. O usuário não vê a saída do Bash, então o script abre o
+  relatório num popup do tmux (95% da tela, `less -R`, `q` fecha), renderizado
+  na largura do popup e de novo quando a janela muda de tamanho. O último
+  relatório de cada skill fica em `~/.local/state/<skill>/last.json` (fora do
+  git, pasta 700) e reabre com `prefix + W` ou `prefix + T`, sem nova análise.
+  Os atalhos estão no `dot_tmux.conf` e só valem onde as skills estão
+  instaladas. Fora do tmux, ou se o popup falhar, o script imprime do jeito
+  convencional e grava o arquivo para `! cat`. O `task-overview` segue o mesmo modelo com o próprio script
+  (`task-overview/scripts/render-task.py`), sem código compartilhado.
 - **Só de trabalho.** Ficam no bloco de máquinas de trabalho do
   `.chezmoiignore`, como `start-task`.
 
@@ -93,8 +98,8 @@ Codex, `$work-overview` e `$task-overview`.
   assunto pessoal aberta num diretório de trabalho entra no índice; a skill
   separa pelo assunto.
 - Feriados e férias só são detectados se estiverem na agenda.
-- No Claude Code, a saída do `! cat` mostra as cores do relatório, mas não o
-  sublinhado dos links. Num terminal comum, o sublinhado aparece. Ficou assim
+- No fallback, a saída do `! cat` no Claude Code mostra as cores do relatório,
+  mas não o sublinhado dos links. Num terminal comum, o sublinhado aparece. Ficou assim
   de propósito, para não mudar as cores só para marcar os links.
 - Mascarar segredos é por padrão (nome de variável, sequência longa). Não é
   garantia; por isso a regra de nunca repetir valor com cara de credencial.

@@ -47,6 +47,10 @@ import io
 import json
 import os
 import re
+import shlex
+import shutil
+import subprocess
+import signal
 import sys
 import textwrap
 
@@ -231,29 +235,153 @@ def render_plain(data, width, out):
         hang("", line, 0)
 
 
-def main():
-    p = argparse.ArgumentParser(description="Renderiza o relatório do /work-overview.")
-    p.add_argument("data", help="arquivo JSON, ou - para ler da entrada padrão")
-    p.add_argument("--out", help="grava também neste arquivo, para ver com `! cat`")
-    p.add_argument("--width", type=int, default=int(os.environ.get("WORK_OVERVIEW_WIDTH") or 80),
-                   help="largura em colunas, de 60 a 100 (padrão 80 ou $WORK_OVERVIEW_WIDTH)")
-    p.add_argument("--plain", action="store_true", help="força o texto simples, sem Rich")
-    args = p.parse_args()
+STATE = os.path.expanduser("~/.local/state/work-overview/last.json")
+TITLE = "Work Overview"
+MIN_WIDTH, DEFAULT_WIDTH, MAX_WIDTH = 60, 80, 100
 
-    data = load(args.data)
-    width = max(60, min(args.width, 100))
+POPUP_SIZE = ("-w", "95%", "-h", "95%")
+UV_FALLBACK = os.path.expanduser("~/.local/share/mise/shims/uv")
+
+
+def render(data, width, plain=False):
     buf = io.StringIO()
     try:
-        if args.plain:
+        if plain:
             raise ImportError
         render_rich(data, width, buf)
     except ImportError:
         render_plain(data, width, buf)
+    return buf.getvalue()
 
-    sys.stdout.write(buf.getvalue())
+
+def save_state(data):
+    """Guarda o último relatório fora do git, só para este usuário (pasta 700, arquivo 600)."""
+    folder = os.path.dirname(STATE)
+    os.makedirs(folder, mode=0o700, exist_ok=True)
+    os.chmod(folder, 0o700)
+    tmp = STATE + ".tmp"
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False)
+    os.replace(tmp, STATE)
+
+
+def rich_command(*args):
+    """Comando que roda este script com o Rich (pelo uv); sem uv, o texto simples."""
+    script = os.path.abspath(__file__)
+    uv = shutil.which("uv") or (UV_FALLBACK if os.access(UV_FALLBACK, os.X_OK) else None)
+    base = [uv, "run", "-q", "--script", script] if uv else [sys.executable, script]
+    return shlex.join(base + list(args))
+
+
+def open_popup(*args):
+    """Abre o relatório guardado num popup do tmux. Devolve None se abriu, ou o motivo da falha."""
+    if not os.environ.get("TMUX") or not shutil.which("tmux"):
+        return "fora do tmux"
+    try:
+        proc = subprocess.Popen(["tmux", "display-popup", "-E", *POPUP_SIZE, rich_command("--pager", *args)],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, start_new_session=True)
+    except OSError as exc:
+        return str(exc)
+    try:
+        code = proc.wait(timeout=1.5)
+    except subprocess.TimeoutExpired:
+        return None  # o popup está aberto, esperando o usuário fechar
+    if code != 0:
+        return proc.stderr.read().decode(errors="replace").strip() or f"tmux saiu com {code}"
+    return None
+
+
+def notify(message):
+    if os.environ.get("TMUX") and shutil.which("tmux"):
+        subprocess.run(["tmux", "display-message", message], check=False)
+    print(message, file=sys.stderr)
+
+
+def pager():
+    """Roda dentro do popup: renderiza na largura do popup e abre no less (q fecha).
+
+    Se a janela muda de tamanho, fecha o less e renderiza de novo na largura nova.
+    """
+    try:
+        data = load(STATE)
+        if not shutil.which("less"):
+            sys.stdout.write(render(data, DEFAULT_WIDTH))
+            input("Enter fecha.")
+            return
+        resized = []
+
+        def on_resize(signum, frame):
+            resized.append(True)
+            if less.poll() is None:
+                less.terminate()
+
+        signal.signal(signal.SIGWINCH, on_resize)
+        while True:
+            try:
+                cols = os.get_terminal_size(sys.stdout.fileno()).columns
+            except OSError:
+                cols = DEFAULT_WIDTH
+            text = render(data, max(MIN_WIDTH, min(cols, MAX_WIDTH)))
+            resized.clear()
+            less = subprocess.Popen(["less", "-R", "-+F", f"-Ps{TITLE}  ·  q fecha"], stdin=subprocess.PIPE,
+                                    env={**os.environ, "LESSCHARSET": "utf-8"})
+            try:
+                less.stdin.write(text.encode())
+                less.stdin.close()
+            except BrokenPipeError:
+                pass
+            less.wait()
+            if not resized:
+                return
+    except KeyboardInterrupt:
+        return
+    except BaseException as exc:  # mantém o erro visível em vez de o popup sumir
+        print(f"Falha ao mostrar o relatório: {exc}")
+        input("Enter fecha.")
+
+
+def main():
+    p = argparse.ArgumentParser(description="Renderiza o relatório do /work-overview.")
+    p.add_argument("data", nargs="?", help="arquivo JSON, ou - para ler da entrada padrão")
+    p.add_argument("--out", help="grava também neste arquivo, para ver com `! cat`")
+    p.add_argument("--width", type=int, default=int(os.environ.get("WORK_OVERVIEW_WIDTH") or DEFAULT_WIDTH),
+                   help=f"largura em colunas, de {MIN_WIDTH} a {MAX_WIDTH} (padrão {DEFAULT_WIDTH} ou $WORK_OVERVIEW_WIDTH)")
+    p.add_argument("--plain", action="store_true", help="força o texto simples, sem Rich")
+    p.add_argument("--show", action="store_true",
+                   help="guarda o relatório e abre num popup do tmux; sem tmux, imprime como sempre")
+    p.add_argument("--reopen", action="store_true", help="reabre o último relatório guardado, sem nova análise")
+    p.add_argument("--pager", action="store_true", help=argparse.SUPPRESS)
+    args = p.parse_args()
+    extra = ()
+
+    if args.pager:
+        return pager()
+    if args.reopen:
+        if not os.path.exists(STATE):
+            notify("work-overview: nenhum relatório guardado ainda")
+            sys.exit(1)
+        error = open_popup(*extra)
+        if error:
+            notify(f"work-overview: o popup não abriu ({error})")
+            sys.exit(1)
+        return
+    if not args.data:
+        p.error("informe o arquivo JSON (ou use --reopen)")
+
+    data = load(args.data)
+    if args.show:
+        save_state(data)
+        error = open_popup(*extra)
+        if not error:
+            print(f"popup: aberto · reabrir: prefix + W · guardado em {STATE}")
+            return
+        print(f"popup: não abriu ({error}); saída convencional abaixo", file=sys.stderr)
+
+    text = render(data, max(MIN_WIDTH, min(args.width, MAX_WIDTH)), args.plain)
+    sys.stdout.write(text)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
-            fh.write(buf.getvalue())
+            fh.write(text)
 
 
 if __name__ == "__main__":

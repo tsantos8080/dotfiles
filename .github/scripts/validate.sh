@@ -53,7 +53,11 @@ with open(sys.argv[1], "rb") as stream:
     config = tomllib.load(stream)
 for tool, options in config["tools"].items():
     version = options["version"] if isinstance(options, dict) else options
-    if not (re.fullmatch(r"\d+\.\d+\.\d+", version)
+    # Exact pins only. A v-prefixed tag (v1.2.19), a prerelease (0.26.0-beta.0)
+    # and tmux's letter releases (3.8a) are exact too; a bare "3.8" would let
+    # mise pick any 3.8.x.
+    if not (re.fullmatch(r"v?\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?", version)
+            or re.fullmatch(r"\d+\.\d+[a-z]", version)
             or re.fullmatch(r"autobuild-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}", version)):
         raise SystemExit(f"{tool}: expected pinned version, found {version}")
 print("ok   pinned mise versions")

@@ -50,6 +50,7 @@ import shutil
 import subprocess
 import signal
 import sys
+import tempfile
 import textwrap
 
 C = {
@@ -410,17 +411,69 @@ def notify(message):
     print(message, file=sys.stderr)
 
 
-def pager(timeline=False):
-    """Roda dentro do popup: renderiza na largura do popup e abre no less (q fecha).
+OPEN_LINK_EXIT = 79  # código de saída do less quando a tecla "o" é apertada
 
+
+def report_links(data):
+    """Links do relatório, na ordem do JSON: (texto, URL)."""
+    links = list((data.get("links") or {}).items())
+    seen = {url for _, url in links}
+    for section in ("actions", "attention", "waiting"):
+        for item in data.get(section) or []:
+            url = item.get("url")
+            if url and url not in seen:
+                seen.add(url)
+                links.append((item.get("key", url), url))
+    return links
+
+
+def pick_and_open_link(links):
+    """Escolhe um link (fzf, ou número sem fzf) e abre no navegador."""
+    def where(url):
+        return re.sub(r"^\w+://", "", url)[:70]
+
+    fzf = shutil.which("fzf")
+    if fzf:
+        lines = "\n".join(f"{text}\t{where(url)}\t{url}" for text, url in links)
+        proc = subprocess.run([fzf, "--reverse", "--no-info", "--prompt", "abrir link> ", "--cycle",
+                               "--delimiter", "\t", "--with-nth", "1,2", "--tabstop", "14"],
+                              input=lines.encode(), stdout=subprocess.PIPE)
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return
+        url = proc.stdout.decode().rstrip("\n").split("\t")[-1]
+    else:
+        for i, (text, url) in enumerate(links, 1):
+            print(f"{i:>2}  {text}  {where(url)}")
+        choice = input("Número do link (Enter volta): ").strip()
+        if not choice.isdigit() or not 1 <= int(choice) <= len(links):
+            return
+        url = links[int(choice) - 1][1]
+    subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
+
+
+
+def pager(timeline=False):
+    """Roda dentro do popup: renderiza na largura do popup e abre no less.
+
+    q fecha; o mostra os links do relatório e abre o escolhido no navegador.
     Se a janela muda de tamanho, fecha o less e renderiza de novo na largura nova.
     """
+    keys = None
     try:
         data = load(STATE)
         if not shutil.which("less"):
             sys.stdout.write(render(data, DEFAULT_WIDTH, timeline=timeline))
             input("Enter fecha.")
             return
+        links = report_links(data) if shutil.which("xdg-open") else []
+        prompt = f"-Ps{TITLE}  ·  [o] links  ·  [q] close" if links else f"-Ps{TITLE}  ·  [q] close"
+        cmd = ["less", "-R", "-+F", prompt]
+        if links:
+            fd, keys = tempfile.mkstemp(prefix="overview-lesskey-")
+            with os.fdopen(fd, "w") as fh:
+                fh.write(f"#command\no quit {chr(OPEN_LINK_EXIT)}\n")
+            cmd.append(f"--lesskey-src={keys}")
         resized = []
 
         def on_resize(signum, frame):
@@ -436,21 +489,27 @@ def pager(timeline=False):
                 cols = DEFAULT_WIDTH
             text = render(data, max(MIN_WIDTH, min(cols, MAX_WIDTH)), timeline=timeline)
             resized.clear()
-            less = subprocess.Popen(["less", "-R", "-+F", f"-Ps{TITLE}  ·  q fecha"], stdin=subprocess.PIPE,
-                                    env={**os.environ, "LESSCHARSET": "utf-8"})
+            less = subprocess.Popen(cmd, stdin=subprocess.PIPE, env={**os.environ, "LESSCHARSET": "utf-8"})
             try:
                 less.stdin.write(text.encode())
                 less.stdin.close()
             except BrokenPipeError:
                 pass
             less.wait()
-            if not resized:
-                return
+            if resized:
+                continue
+            if links and less.returncode == OPEN_LINK_EXIT:
+                pick_and_open_link(links)
+                continue
+            return
     except KeyboardInterrupt:
         return
     except BaseException as exc:  # mantém o erro visível em vez de o popup sumir
         print(f"Falha ao mostrar o relatório: {exc}")
         input("Enter fecha.")
+    finally:
+        if keys:
+            os.unlink(keys)
 
 
 def main():

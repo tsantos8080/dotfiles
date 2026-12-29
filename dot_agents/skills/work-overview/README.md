@@ -72,7 +72,8 @@ Codex, `$work-overview` e `$task-overview`.
 - **Relatório no terminal, só no `work-overview`.** Painel "Retomar
   primeiro", lista de próximas ações, painel de atenção e rodapé, com cores
   por estado. O usuário não vê a saída do Bash, então o script abre o
-  relatório num popup do tmux (95% da tela, `less -R`, `q` fecha), renderizado
+  relatório num popup do tmux (95% da tela, `less -R`, `q` fecha, `o` lista os links e abre o
+  escolhido com `xdg-open`), renderizado
   na largura do popup e de novo quando a janela muda de tamanho. O último
   relatório de cada skill fica em `~/.local/state/<skill>/last.json` (fora do
   git, pasta 700) e reabre com `prefix + W` ou `prefix + T`, sem nova análise.

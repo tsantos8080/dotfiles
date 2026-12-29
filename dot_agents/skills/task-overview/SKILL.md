@@ -181,7 +181,7 @@ suficiente para retomar, sem reproduzir toda a análise.
 
    O `--show` guarda o relatório em `~/.local/state/task-overview/last.json` (fora
    do git, pasta 700 e arquivo 600) e o abre num popup do tmux de 95% da
-   tela, renderizado na largura do popup. O usuário fecha com `q` e reabre o
+   tela, renderizado na largura do popup. O usuário fecha com `q`, lista e abre os links com `o`, e reabre o
    último relatório com `prefix + T`, sem nova análise.
 
    - Se o comando imprimir `popup: aberto`, a resposta é só esta linha, sem

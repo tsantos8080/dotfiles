@@ -30,7 +30,7 @@ if (Test-Path $agentsSkills) {
 }
 
 {{- if not .isWork }}
-$ptcPath = Join-Path $geminiSkillsDir "portugues-tecnico-controlado"
+$ptcPath = Join-Path $geminiSkillsDir "text-ptc"
 if (Test-Path $ptcPath) {
     Remove-Item -Path $ptcPath -Recurse -Force
 }

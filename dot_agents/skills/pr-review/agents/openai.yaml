@@ -1,4 +1,0 @@
-interface:
-  display_name: "PR Review"
-  short_description: "Interactive PR review in a tmux side panel: briefing, risk-driven findings, chat, refinement, pending GitHub review"
-  default_prompt: "Use $pr-review to review this pull request with me."

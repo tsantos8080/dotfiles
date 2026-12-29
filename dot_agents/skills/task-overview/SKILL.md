@@ -232,7 +232,7 @@ Ao receber a escolha, continue nesta mesma sessão, com o contexto recuperado:
 - **Executar:** comece a ação já. Siga as regras normais de permissão e
   confirmação. Ação com efeito fora da máquina (comentário, mensagem, push,
   requisição que altera dados) só depois da confirmação do usuário. Use as
-  skills que a ação pedir (por exemplo, `tdd` para implementar, `humanizer`
+  skills que a ação pedir (por exemplo, `tdd` para implementar, `text-humanize`
   para texto que vai para outras pessoas).
 - **Revisar raciocínio, ver evidências, verificar mudanças, outra
   abordagem:** responda com o que já foi lido e leia mais só o que faltar.

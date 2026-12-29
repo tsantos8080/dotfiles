@@ -10,7 +10,7 @@ description: >-
   exploratory testing and QA. Use only against local or staging environments.
 allowed-tools: Bash(agent-browser:*), Bash(npx agent-browser:*)
 metadata:
-  summary: "Automatizar navegador"
+  summary: "Automate the browser"
 ---
 
 # agent-browser

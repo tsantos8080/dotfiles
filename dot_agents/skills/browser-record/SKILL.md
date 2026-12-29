@@ -2,7 +2,7 @@
 name: browser-record
 description: Grava em vídeo (.mp4) um fluxo de uma aplicação web com o agent-browser, do ponto de partida até o resultado, e grava no vídeo legendas que dão o contexto que a tela não mostra (cenário, regra aplicada, resultado no banco). Serve como evidência para Jira, PR, QA ou documentação. Use quando o usuário pedir "grava um vídeo do fluxo", "vídeo com legenda", "gera um vídeo para o Jira/PR", "mostra isso em vídeo", "evidência em vídeo". Não use para um print simples ou para explorar uma tela sem gravar.
 metadata:
-  summary: "Gravar evidências"
+  summary: "Record evidence"
 ---
 
 # Flow video

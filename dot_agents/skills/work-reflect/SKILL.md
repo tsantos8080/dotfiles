@@ -2,7 +2,7 @@
 name: work-reflect
 description: Relê as sessões recentes com o agente, encontra tarefas que o usuário repete à mão e sugere a forma mais leve de automatizar cada uma (regra no CLAUDE.md/AGENTS.md, skill, comando, hook, permissão, documentação) ou conclui que não vale criar nada. Também aponta skills e instruções sobrepostas. Use quando o usuário pedir "/work-reflect", "o que eu faço repetido", "aprender com as sessões", "o que vale virar skill", "revisar meu setup de agentes". Não use para implementação normal.
 metadata:
-  summary: "Identificar automações"
+  summary: "Find what to automate"
 ---
 
 # Reflect

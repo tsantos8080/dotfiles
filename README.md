@@ -1,225 +1,172 @@
 # dotfiles
 
-Install with [chezmoi](https://www.chezmoi.io/install):
-```
-chezmoi init --apply https://github.com/tsantos8080/dotfiles.git
-```
+My setup for Ubuntu (and macOS), managed with [chezmoi](https://www.chezmoi.io/): agent skills, Neovim, tmux, kitty, zsh and the tools they use.
 
-On Linux, the bootstrap targets Ubuntu with `main` and `universe` enabled.
-System dependencies are installed first (with `sudo`), then mise installs the
-pinned tool versions. PHP is compiled once; subsequent applies reuse it. Node
-comes exclusively from mise. The Neovim Python provider is installed into mise's
-Python. On macOS, Homebrew must already be installed.
+## Contents
 
-The installer preserves the managed `.zshrc`, changes the login shell only when
-necessary, and stops on errors. Each script prints its name before running. Open
-a new terminal after installation; Bash and Zsh load mise automatically. To
-resume an interrupted installation, run `chezmoi apply -v`.
+- [Agent skills](#agent-skills)
+- [Install](#install)
+- [Keybindings](#keybindings)
+- [GNOME extensions](#gnome-extensions)
+- [Also installed](#also-installed)
 
-Tool versions live in `dot_config/mise/config.toml.tmpl`. Update them deliberately
-and run `.github/scripts/validate.sh` before committing. The Neovim version and
-`lazy-lock.json` must be updated together.
+## Agent skills
 
-### Keybindings in Neovim
+Skills for Claude Code and Codex, in `~/.agents/skills` (source: `dot_agents/skills/`; Claude Code reads them through symlinks in `~/.claude/skills`). Invoke with `/<name>` in Claude Code or `$<name>` in Codex, or just describe the task. Names follow `<namespace>-<action>`. In the terminal, `whelp` lists them, and `whelp <namespace>` or `whelp <skill>` narrows it down.
 
-<details>
-<summary>Keybindings (25)</summary>
-
-| **Command**  | **Description**                                                     |
-|--------------|---------------------------------------------------------------------|
-| `<tab>`      | Switches to the previous buffer.                                    |
-| `<leader>w`  | Saves the current file.                                             |
-| `<leader>t`  | Runs tests using a custom script.                                   |
-| `<leader>lf` | Formats the code.                                                   |
-| `<leader>gs` | Toggles split line (TSJToggle).                                     |
-| `<leader>gb` | Toggles GitBlame.                                                   |
-| `<leader>lg` | Opens LazyGit.                                                      |
-| `gi`         | Goes to the implementation of the function or variable.            |
-| `gr`         | Shows references to the function or variable.                       |
-| `K`          | Shows hover information for the item under the cursor.             |
-| `r`          | Renames the item under the cursor (normal mode).                    |
-| `<leader>ff` | Telescope: files.                                                   |
-| `<leader>fo` | Telescope: recent files from the current directory.                 |
-| `<leader>fg` | Telescope: git status.                                              |
-| `<leader>fb` | Telescope: open buffers.                                            |
-| `<leader>ft` | Telescope: TODOs in files changed since `origin/main`.              |
-| `<leader>sg` | Telescope: live grep.                                               |
-| `<leader>fp` | Telescope: live grep without test folders.                          |
-| `<leader>e`  | Toggles NvimTree (file explorer).                                   |
-| `<leader>E`  | Shows the current file in NvimTree.                                 |
-| `s`          | Flash search (normal, visual and operator modes).                   |
-| `S`          | Flash Treesitter search (normal, visual and operator modes).        |
-| `r`          | Remote Flash (operator mode).                                       |
-| `R`          | Treesitter search (operator and visual modes).                      |
-| `<c-s>`      | Toggles Flash search in the command line.                           |
-
-</details>
-
-Files changed outside Neovim, for example by Claude Code, reload when you come back to it: a `checktime` autocmd runs on focus, and tmux has `focus-events on`.
-
-### Keybindings in tmux
-
-These use the left Alt and no prefix. The right Alt is AltGr in the `us alt-intl` layout, and GNOME already uses Alt+`.
-
-| **Command**                   | **Description**                                                     |
-|-------------------------------|---------------------------------------------------------------------|
-| `Alt+1` … `Alt+9`             | Goes to window N.                                                   |
-| `Alt+A` / `Alt+D`             | Previous / next window.                                             |
-| `Alt+Shift+A` / `Alt+Shift+D` | Moves the current window left / right.                              |
-| `Alt+W`                       | Goes back to the last used window.                                  |
-| `Alt+S`                       | Window list with preview.                                           |
-| `Alt+F`                       | Finds a window by name or folder (fzf).                             |
-| `Alt+N`                       | Opens a window in the current folder and asks for its name.        |
-| `Alt+R`                       | Renames the current window, with my Jira tasks and a suggested name.  |
-| `Alt+X`                       | Closes the current window after confirming.                        |
-
-<details>
-<summary>How the popups behave</summary>
-
-- `Alt+N`: an empty name keeps the automatic one; Esc opens nothing.
-- `Alt+R`: my open Jira tasks are listed below the field (from the Atlassian MCP, refreshed in the background). Tab moves to one and Enter uses its short name; typing again goes back to the typed name. `Alt+R` again in the field asks Claude (Haiku) for a name from the folder, branch, last lines of the window and the other window names, in about 2 seconds. Lines that look like secrets are dropped before sending.
-- `Alt+X`: "cancel" is selected first, so pressing Enter by reflex keeps the window.
-
-</details>
-
-The popups (`Alt+F`, `Alt+N`, `Alt+R`, `Alt+X`) are scripts in `~/.local/bin/tmux-*` (source: `dot_local/bin/executable_tmux-*`).
-
-The status bar shows the git branch of the current pane before the clock, cut at 40 characters.
-
-### Search in zsh (fzf)
-
-| **Command**        | **Description**                                                     |
-|--------------------|---------------------------------------------------------------------|
-| `Ctrl+R`           | Searches the shell history.                                         |
-| `Ctrl+T`           | Searches files and pastes the path. Files come from `fd`, without `.git`, `vendor` and `node_modules`. |
-
-`Alt+C` (folders) is off.
-
-### Keybindings in kitty
-
-kitty opens straight into the tmux session `main`. Detaching (`Ctrl+B` then `D`) leaves a plain zsh in the same window.
-
-Hints pick something on the screen with the keyboard: each match gets a letter, and you type it. They read whatever is on the screen, so they also work inside tmux.
-
-| **Command**                             | **Description**                                         |
-|-----------------------------------------|---------------------------------------------------------|
-| `Ctrl+Shift+E`                          | Opens a URL.                                            |
-| `Ctrl+Shift+P` then `F`                 | Opens a file path. `Shift+F` pastes it instead.         |
-| `Ctrl+Shift+P` then `H`                 | Pastes a commit hash.                                   |
-| `Ctrl+Shift+P` then `W` / `L`           | Pastes a word / a line.                                 |
-| `Ctrl+Shift+Y` then `U`/`F`/`H`/`W`/`L` | Copies a URL / path / hash / word / line to the clipboard. |
-| `Ctrl+Shift+=` / `-` / `Backspace`      | Bigger / smaller / default font size.                   |
-
-`Ctrl+Shift+E`, `Ctrl+Shift+P` and the font size keys are kitty defaults. `Ctrl+Shift+Y` is set in `kitty.conf`.
-
-### Diffs (delta)
-
-git, gh-dash (`d`) and lazygit show diffs through delta, set up in the `[delta]` section of `dot_gitconfig`. It takes syntax colors from the terminal palette (`syntax-theme = ansi`), shows line numbers, and `n` / `N` jump between files. PHP hunks are highlighted only when they include the `<?php` line, because bat's PHP syntax starts in HTML mode.
-
-### gh-dash
-
-The config is in `dot_config/gh-dash/config.yml`. It opens with every repo, even inside a project folder; `t` filters to the current repo.
-
-| **Command** | **Description**                                                                 |
-|-------------|---------------------------------------------------------------------------------|
-| `a`         | Approves the PR. The comment field opens empty, and Enter approves with no comment. |
-| `I`         | Reviews the PR with Claude in a tmux window.                                    |
-| `S`         | Summarizes the PR with Claude.                                                  |
-| `J`         | Opens the Jira task from the branch name.                                       |
-| `E`         | Explains CI failures with Claude.                                               |
-| `F`         | Fixes review comments with Claude in a worktree.                                |
-
-Assign and unassign are unused, and gh-dash cannot unbind a built-in, so they sit on `f19` and `f20`. Each needs its own key: gh-dash merges keybindings by key, so two built-ins on the same key keep only the last one.
-
-### GNOME extensions (GNOME 42)
-
-My own extensions are in `dot_local/private_share/private_gnome-shell/extensions/`. They declare only GNOME 42, so newer versions ignore them.
-
-| **Extension**                   | **What it does**                                                                 |
-|---------------------------------|----------------------------------------------------------------------------------|
-| `audio-output-menu@tsantos8080` | Submenu above Bluetooth in the system menu to pick the audio output. Lists only outputs with something plugged in. GNOME 43 and later have this built in. |
-| `claude-status@tsantos8080`     | Top bar count of Claude Code sessions waiting for me (question mark) and working (robot), read from the marks the hooks put on tmux window names. Clicking one opens that window in kitty. Hidden when nothing is happening. |
-| `pr-review@tsantos8080`         | Top bar count of open PRs where my review was requested by name (team requests are left out). Refreshes every 10 minutes, and the menu opens each PR or gh-dash. Stays right after the Claude indicator. |
-
-The icons come from JetBrains Mono Nerd Font.
-
-`chezmoi apply` copies the files, but GNOME keeps the list of enabled extensions in dconf. Enable each one once in the Extensions app (or with `gnome-extensions enable <uuid>`), then restart GNOME Shell (`Alt+F2`, `r` on X11).
-
-### Agent skills
-
-Personal skills for Claude Code and Codex live in `~/.agents/skills` (source: `dot_agents/skills/`), which Codex reads directly. Claude Code gets them through symlinks in `~/.claude/skills` (source: `dot_claude/skills/symlink_*.tmpl`). Invoke with `/<name>` in Claude Code or `$<name>` in Codex, or just describe the task. Names follow `<namespace>-<action>`, grouped by intent. In the terminal, `whelp` lists them; `whelp <namespace>` or `whelp <skill>` narrows it down.
-
-<!-- whelp:begin (gerado por `whelp --readme README.md`; não edite à mão) -->
+<!-- whelp:begin (generated by `whelp --readme README.md`; do not edit by hand) -->
 
 #### `work`
 
-| Comando | Descrição |
+| Command | Description |
 |---|---|
-| `/work-overview` | Visão geral do trabalho |
-| `/work-reflect` | Identificar automações |
+| `/work-overview` | Work overview |
+| `/work-reflect` | Find what to automate |
 
 #### `task`
 
-| Comando | Descrição |
+| Command | Description |
 |---|---|
-| `/task-overview` | Recuperar contexto de uma tarefa |
+| `/task-overview` | Recover a task's context |
 
 #### `learn`
 
-| Comando | Descrição |
+| Command | Description |
 |---|---|
-| `/learn-diff` | Entender alterações |
-| `/learn-quiz` | Testar compreensão |
-| `/learn-simulate` | Experimentar comportamentos |
+| `/learn-diff` | Understand a change |
+| `/learn-quiz` | Test your understanding |
+| `/learn-simulate` | Experiment with a behavior |
 
 #### `assist`
 
-| Comando | Descrição |
+| Command | Description |
 |---|---|
-| `/assist-debug` | Investigar bugs |
-| `/assist-grill` | Questionar decisões |
-| `/assist-review` | Revisar pull requests |
-| `/assist-verify` | Comprovar resultados |
-| `/assist-verify-plan` | Planejar verificações |
+| `/assist-debug` | Investigate bugs |
+| `/assist-grill` | Question decisions |
+| `/assist-review` | Review pull requests |
+| `/assist-verify` | Prove the result |
+| `/assist-verify-plan` | Plan the verification |
 
 #### `text`
 
-| Comando | Descrição |
+| Command | Description |
 |---|---|
-| `/text-humanize` | Humanizar textos |
-| `/text-ptc` | Português técnico controlado |
+| `/text-humanize` | Humanize text |
+| `/text-ptc` | Controlled technical Portuguese |
 
 #### `browser`
 
-| Comando | Descrição |
+| Command | Description |
 |---|---|
-| `/browser-agent` | Automatizar navegador |
-| `/browser-record` | Gravar evidências |
+| `/browser-agent` | Automate the browser |
+| `/browser-record` | Record evidence |
 
 <!-- whelp:end -->
 
-Each short description is `metadata.summary` in the skill's `SKILL.md`. After changing one, run `whelp --readme README.md` from the chezmoi source; `.github/scripts/validate.sh` fails when this list is out of date.
+Each short description is `metadata.summary` in the skill's `SKILL.md`; after changing one, run `whelp --readme README.md` from the chezmoi source (`.github/scripts/validate.sh` fails when this list is out of date). Skills that read Logseq use `logseqDir` from `chezmoi init` (default `~/Documents/Notes`).
 
 Third-party origins: `assist-grill` from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); `assist-debug` and `assist-verify` from [obra/superpowers](https://github.com/obra/superpowers) (MIT); `browser-agent` from [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) (Apache-2.0, modified); `text-humanize` from [blader/humanizer](https://github.com/blader/humanizer) v3.1.0 (MIT); `text-ptc` by Kayque Rotondo (MIT); `work-reflect` adapted from [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim) (MIT); `learn-diff` adapted from [Geoffrey Litt's gist](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524); `learn-simulate` inspired by [Geoffrey Litt](https://www.geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck).
 
-Skills that read Logseq use the graph set in `logseqDir` (asked once by `chezmoi init`, stored in `~/.config/chezmoi/chezmoi.toml`, default `~/Documents/Notes`).
+## Install
 
-#### `browser-agent` examples
-
-```bash
-# Which endpoints does this screen call?
-agent-browser open http://localhost:8000/envios
-agent-browser snapshot                            # element refs like @e5
-agent-browser click @e5
-agent-browser network requests --type xhr,fetch   # method, URL, status
-agent-browser network request <id>                # headers and body
-
-# Record a flow, response bodies included
-agent-browser network har start
-agent-browser network har stop /tmp/fluxo.har
-
-# See how the front end reacts before the endpoint exists
-agent-browser network route "**/api/v2/envios" --body '{"data": [], "total": 0}'   # always status 200
-agent-browser network route "**/api/v2/checkout" --abort                          # network failure
-agent-browser close
+```sh
+chezmoi init --apply https://github.com/tsantos8080/dotfiles.git
 ```
+
+- Linux: Ubuntu with `main` and `universe`. System packages need `sudo`; mise installs the pinned tools. macOS: install Homebrew first.
+- Open a new terminal afterwards. If the install stops halfway, run `chezmoi apply -v`.
+- Tool versions are pinned in `dot_config/mise/config.toml.tmpl` (update Neovim and `lazy-lock.json` together). Run `.github/scripts/validate.sh` before committing.
+
+## Keybindings
+
+<details>
+<summary>Neovim</summary>
+
+| **Key**      | **Action**                                                                 |
+|--------------|----------------------------------------------------------------------------|
+| `<tab>`      | Previous buffer.                                                           |
+| `<leader>w`  | Save the file.                                                             |
+| `<leader>t`  | Run the tests (custom script).                                             |
+| `<leader>lf` | Format the code.                                                           |
+| `<leader>gs` | Toggle split line (TSJToggle).                                             |
+| `<leader>gb` | Toggle git blame.                                                          |
+| `<leader>lg` | Open LazyGit.                                                              |
+| `gi` / `gr`  | Go to the implementation / list the references.                            |
+| `K`          | Hover information.                                                         |
+| `r`          | Rename (normal mode). In operator mode, remote Flash.                      |
+| `<leader>ff` | Telescope: files.                                                          |
+| `<leader>fo` | Telescope: recent files from the current directory.                        |
+| `<leader>fg` | Telescope: git status.                                                     |
+| `<leader>fb` | Telescope: open buffers.                                                   |
+| `<leader>ft` | Telescope: TODOs in files changed since `origin/main`.                     |
+| `<leader>sg` | Telescope: live grep.                                                      |
+| `<leader>fp` | Telescope: live grep without test folders.                                 |
+| `<leader>e`  | Toggle NvimTree.                                                           |
+| `<leader>E`  | Show the current file in NvimTree.                                         |
+| `s` / `S`    | Flash search / Flash Treesitter search (normal, visual, operator).         |
+| `R`          | Treesitter search (operator and visual).                                   |
+| `<c-s>`      | Toggle Flash in the command line.                                          |
+
+Files changed outside Neovim (by Claude Code, for example) reload when you come back to it.
+
+</details>
+
+<details>
+<summary>tmux</summary>
+
+Left Alt, no prefix (the right Alt is AltGr in `us alt-intl`).
+
+| **Key**                       | **Action**                                                                 |
+|-------------------------------|----------------------------------------------------------------------------|
+| `Alt+1` … `Alt+9`             | Go to window N.                                                            |
+| `Alt+A` / `Alt+D`             | Previous / next window.                                                    |
+| `Alt+Shift+A` / `Alt+Shift+D` | Move the window left / right.                                              |
+| `Alt+W`                       | Last used window.                                                          |
+| `Alt+S`                       | Window list with preview.                                                  |
+| `Alt+F`                       | Find a window by name or folder (fzf).                                     |
+| `Alt+N`                       | New window in the current folder, asking for its name. Empty keeps the automatic name; Esc opens nothing. |
+| `Alt+R`                       | Rename the window. My open Jira tasks are listed below the field: Tab picks one, Enter uses its short name. `Alt+R` again asks Claude (Haiku) for a name from the folder, branch and last lines of the window; lines that look like secrets are dropped first. |
+| `Alt+X`                       | Close the window. "cancel" is selected first, so a reflex Enter keeps it.  |
+
+The status bar shows the current branch. The popups are scripts in `~/.local/bin/tmux-*`.
+
+</details>
+
+<details>
+<summary>kitty</summary>
+
+kitty opens straight into the tmux session `main`. Hints pick something on the screen with the keyboard: each match gets a letter, and you type it. They read what is on the screen, so they work inside tmux too.
+
+| **Key**                                 | **Action**                                               |
+|-----------------------------------------|----------------------------------------------------------|
+| `Ctrl+Shift+E`                          | Open a URL.                                              |
+| `Ctrl+Shift+P` then `F`                 | Open a file path (`Shift+F` pastes it).                  |
+| `Ctrl+Shift+P` then `H` / `W` / `L`     | Paste a commit hash / word / line.                       |
+| `Ctrl+Shift+Y` then `U`/`F`/`H`/`W`/`L` | Copy a URL / path / hash / word / line.                  |
+| `Ctrl+Shift+=` / `-` / `Backspace`      | Bigger / smaller / default font.                         |
+
+</details>
+
+<details>
+<summary>zsh (fzf)</summary>
+
+| **Key**  | **Action**                                                                         |
+|----------|------------------------------------------------------------------------------------|
+| `Ctrl+R` | Search the shell history.                                                          |
+| `Ctrl+T` | Search files and paste the path (from `fd`, without `.git`, `vendor`, `node_modules`). |
+
+</details>
+
+## GNOME extensions
+
+My own extensions for GNOME 42, in `dot_local/private_share/private_gnome-shell/extensions/`. After `chezmoi apply`, enable each one once (Extensions app or `gnome-extensions enable <uuid>`) and restart GNOME Shell (`Alt+F2`, `r` on X11).
+
+| **Extension**                   | **What it does**                                                                  |
+|---------------------------------|-----------------------------------------------------------------------------------|
+| `audio-output-menu@tsantos8080` | Picks the audio output from the system menu (built in from GNOME 43).             |
+| `claude-status@tsantos8080`     | Top bar count of Claude Code sessions waiting for me and working; click to open the window. |
+| `pr-review@tsantos8080`         | Top bar count of PRs waiting for my review; the menu opens each PR or gh-dash.    |
+
+## Also installed
+
+[gh-dash](https://github.com/dlvhdr/gh-dash) shows PRs and issues in the terminal: run `gh dash` (`t` filters to the current repo). Extra keys: `a` approve, `I` review with Claude, `S` summarize, `J` open the Jira task, `E` explain CI failures, `F` fix review comments in a worktree.

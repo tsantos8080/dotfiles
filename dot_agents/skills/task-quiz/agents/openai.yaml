@@ -1,0 +1,4 @@
+interface:
+  display_name: "Task Quiz"
+  short_description: "Active-recall quiz on one task: open questions, semantic grading, gap diagnosis"
+  default_prompt: "Use $task-quiz to check whether I understand this task without looking at the docs."

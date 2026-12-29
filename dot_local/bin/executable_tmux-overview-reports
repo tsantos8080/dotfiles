@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Reopen the last /work-overview or /task-overview report (fzf menu when there
+# is more than one). Bound to Alt+o in ~/.tmux.conf; runs inside the popup.
+# The reports are saved by the skills in ~/.local/state, outside git.
+
+fzf="$(command -v fzf || echo "$HOME/.local/share/mise/shims/fzf")"
+jq="$(command -v jq || echo "$HOME/.local/share/mise/shims/jq")"
+uv="$(command -v uv || echo "$HOME/.local/share/mise/shims/uv")"
+skills="$HOME/.agents/skills"
+state="$HOME/.local/state"
+
+# One line per report: <script>|<extra flag>|<label shown in the menu>
+entries=()
+if [ -f "$state/work-overview/last.json" ]; then
+	label=$("$jq" -r '[.date, .period] | map(select(.)) | join(" · ")' "$state/work-overview/last.json")
+	entries+=("work-overview/scripts/render-overview.py||work-overview   $label")
+fi
+if [ -f "$state/task-overview/last.json" ]; then
+	label=$("$jq" -r '"\(.key) · \(.title)"' "$state/task-overview/last.json")
+	key=$("$jq" -r '.key' "$state/task-overview/last.json")
+	entries+=("task-overview/scripts/render-task.py||task-overview   $label")
+	if "$jq" -e '(.timeline // []) | length > 0' "$state/task-overview/last.json" >/dev/null; then
+		entries+=("task-overview/scripts/render-task.py|--timeline|task-overview   $key · com a linha do tempo")
+	fi
+fi
+
+if [ ${#entries[@]} -eq 0 ]; then
+	echo "Nenhum relatório guardado ainda. Rode /work-overview ou /task-overview."
+	read -rsn1 -p "Qualquer tecla fecha."
+	exit 0
+fi
+
+if [ ${#entries[@]} -eq 1 ]; then
+	choice=${entries[0]}
+else
+	choice=$(printf '%s\n' "${entries[@]}" |
+		"$fzf" --reverse --no-info --prompt 'relatório> ' --cycle --bind 'tab:down,btab:up' \
+			--delimiter '|' --with-nth 3) || exit 0
+fi
+
+IFS='|' read -r script flag _ <<<"$choice"
+args=(--pager)
+[ -n "$flag" ] && args+=("$flag")
+if [ -x "$uv" ]; then
+	exec "$uv" run -q --script "$skills/$script" "${args[@]}"
+fi
+exec python3 "$skills/$script" "${args[@]}"

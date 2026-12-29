@@ -99,7 +99,7 @@ public int $uniqueFor = 3600;
 
 ## Antes e depois da minha revisão
 
-- Antes de me chamar para revisar ou de abrir o Diffo, releia o diff inteiro
+- Antes de me chamar para revisar, releia o diff inteiro
   contra esta lista e corrija o que escapou. Só me conte o que decidiu não
   seguir e por quê.
 - Depois da minha revisão, se uma correção minha não estiver coberta aqui e

@@ -4,7 +4,6 @@ README.md
 {{ if eq .chezmoi.os "windows" }}
 
 # Linux / macOS only
-Library/
 scripts/linux/
 scripts/*.sh
 scripts/*.py
@@ -12,7 +11,6 @@ scripts/*.py
 .zshrc
 .tmux.conf
 .gitconfig
-.md-redline.json
 .themes/
 .local/
 .config/
@@ -41,27 +39,11 @@ scripts/windows/
 
 {{ end }}
 
-{{ if eq .chezmoi.os "linux" }}
-
-# Mac only
-Library/
-
-{{ end }}
-
 {{ if eq .chezmoi.os "darwin" }}
 
 # Linux only
 scripts/linux/
 
 .config/flameshot
-
-# Emdash, Kandev and Nimbalyst launchers (the AppImages are installed by mise
-# only on Linux).
-.local/share/applications/emdash.desktop
-.local/share/icons/hicolor/256x256/apps/emdash.png
-.local/share/applications/kandev.desktop
-.local/share/icons/hicolor/256x256/apps/kandev.png
-.local/share/applications/nimbalyst.desktop
-.local/share/icons/hicolor/256x256/apps/nimbalyst.png
 
 {{ end }}

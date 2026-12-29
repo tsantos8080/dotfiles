@@ -24,7 +24,7 @@
   focused (notify.sh). No notification when it finishes: the panel icon covers it.
   chezmoi owns only its own entries (commands under ~/.claude/hooks/ and the
   rtk hook): on each apply they are rebuilt, and entries added by other tools
-  to the same events (e.g. Emdash) are kept after them.
+  to the same events are kept after them.
   Spec: matcher, tmux-status argument, notify.sh argument ("" = none).
 */ -}}
 {{- range $event, $spec := dict

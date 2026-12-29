@@ -1,28 +1,11 @@
 [tools]
 chezmoi = "2.73.0"
-# Public URL for a local port (quick tunnel, no account), to receive webhooks
-# from sandbox APIs: `cloudflared tunnel --url http://127.0.0.1:<port>`.
-cloudflared = "2026.12.0"
 # Diff pager with syntax highlighting (git, gh-dash, lazygit).
 delta = "0.20.1"
 fd = "10.5.0"
 fzf = "0.74.4"
 gh = "2.102.0"
 glow = "3.0.0"
-# Terminal diff viewer where agents leave inline comments (skill hunk-review).
-# npm package: the aqua/github registry entry has no prereleases, and --web
-# only ships in 0.26.0-beta.0.
-"npm:hunkdiff" = "0.26.0-beta.0"
-# PR review in the browser where the agent comments on lines and answers in
-# the threads (needs node >= 24 and gh). Telemetry: `diffo telemetry off`.
-# allow_low_downloads: mise blocks packages with few npm downloads; checked
-# that the package points to github.com/DiffoHQ/diffo.
-"npm:@diffohq/diffo" = { version = "0.40.0", allow_low_downloads = true }
-# Review rendered markdown with inline comment threads; agents read and answer
-# them through its MCP server (`mdr mcp install --claude-code`, user scope).
-# allow_low_downloads: checked that the package points to
-# github.com/dejuknow/md-redline and has no install scripts.
-"npm:md-redline" = { version = "0.16.0", allow_low_downloads = true }
 jq = "1.8.2"
 lazydocker = "0.25.2"
 lazygit = "0.65.1"
@@ -39,11 +22,10 @@ rtk = "1.3.0"
 # tmux from mise: Ubuntu 22.04 ships 3.2a. After an upgrade, the running
 # server keeps the old version until `tmux kill-server`.
 tmux = "3.8a"
-# Backend for the pipx: tools below.
+# Runs the Python scripts of the skills (uv run --script).
 uv = "0.13.5"
 zoxide = "0.10.0"
 "npm:agent-browser" = "0.45.0"
-"pipx:posting" = "2.11.1"
 {{- if eq .chezmoi.os "linux" }}
 # ffmpeg for `agent-browser record`: it needs ffmpeg >= 5.1 (-fps_mode) and
 # Ubuntu 22.04 ships 4.4. Static build from BtbN (no macOS builds; macOS gets
@@ -51,13 +33,5 @@ zoxide = "0.10.0"
 # Choose the month's last build: monthly releases are retained for two years,
 # while ordinary daily tags disappear after 14 builds.
 "ubi:BtbN/FFmpeg-Builds" = { version = "autobuild-2026-09-30-13-08", matching = "linux64-gpl-8.1", exe = "ffmpeg" }
-# Emdash: desktop app to run coding agents in parallel. AppImage (needs
-# libfuse2), so no sudo; the .deb would need it.
-"github:generalaction/emdash" = { version = "v1.2.19", asset_pattern = "emdash-x86_64.AppImage", bin = "emdash" }
-# Kandev: kanban to run coding agents with review gates (Jira, worktrees). AppImage.
-"github:kdlbs/kandev" = { version = "v0.107.0", asset_pattern = "kandev-desktop-linux-x64-Kandev_*_amd64.AppImage", bin = "kandev-desktop" }
-# Nimbalyst: agent workspace with visual Mermaid/Excalidraw editors. AppImage.
-"github:nimbalyst/nimbalyst" = { version = "v0.85.2", asset_pattern = "Nimbalyst-Linux.AppImage", bin = "nimbalyst" }
 {{- end }}
-"ubi:agavra/tuicr" = { version = "0.27.0", matching = "musl" }
 "ubi:dlvhdr/gh-dash" = "4.26.2"

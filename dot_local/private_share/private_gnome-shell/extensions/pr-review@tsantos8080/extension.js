@@ -1,7 +1,8 @@
 /* Pull requests waiting for my review, on the top bar, for GNOME 42.
  * user-review-requested only counts requests made to me by name; team
  * requests (review-requested) would add many PRs that someone else on the
- * team will take. Hidden when there is nothing to review. */
+ * team will take. Drafts are left out: they are not ready for review yet.
+ * Hidden when there is nothing to review. */
 
 const { Gio, GLib, Shell, St, Clutter } = imports.gi;
 const Main = imports.ui.main;
@@ -9,7 +10,7 @@ const PanelMenu = imports.ui.panelMenu;
 const PopupMenu = imports.ui.popupMenu;
 
 const POLL_SECONDS = 10 * 60;
-const QUERY = 'is:pr is:open archived:false user-review-requested:@me';
+const QUERY = 'is:pr is:open draft:false archived:false user-review-requested:@me';
 const MAX_TITLE = 70;
 const PR_ICON = '\uf407'; // Nerd Font git-pull-request (JetBrains Mono Nerd Font)
 // gh and gh-dash come from mise, whose shims are not in GNOME Shell's PATH.
